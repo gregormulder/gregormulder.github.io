@@ -24,6 +24,10 @@ Markdown entries live in `src/content/entries/`. Market observations, bulletins,
 
 ## Release to GitHub Pages
 
-Use the public-source export from the private editorial workspace for the candidate revision. Review the complete diff and test the candidate before sending it to the public repository. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. After Gregor authorises release, run **Publish approved website** from the default branch. It builds and uploads `dist/` using the Pages origin and base path.
+## Updating the live GitHub Pages site
+
+The live address is https://gregormulder.github.io/. GitHub Pages serves the repository root on `main`. Maintain the approved Astro sources on `site-source`. Develop new weekly editions privately first and preserve the wording, original issue dates and first-publication dates of earlier articles. The founding articles were first published on 2 December 2026.
+
+For a release, start from the current remote `site-source`, reconcile the approved public-source export, and record the real publication date. Run the production build and static audit. In a separate checkout of current `main`, synchronise the generated public files from `dist/`. Preserve `.git`, `.github`, `.nojekyll` and the branch README. Preview the diff before pushing. GitHub Pages builds from that commit. Check the Pages run, public routes and hosted market monitor. The daily Treasury workflow runs from `main` and updates its separate data branch. Credentials and the private editorial materials stay outside both public branches.
 
 London and Hong Kong are matching editorial skyline illustrations. Project plates are subject illustrations. The globe uses public-domain coastline geometry. [Natural Earth terms of use](https://www.naturalearthdata.com/about/terms-of-use/)
