@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-27",
+  "periodStart": "2026-11-20",
+  "metrics": [
+    {
+      "label": "S&P 500",
+      "shortLabel": "S&P 500",
+      "value": 7297.49,
+      "previousValue": 6910.39,
+      "unit": "index points",
+      "weeklyChange": 5.6,
+      "changeUnit": "%",
+      "verification": "verified",
+      "sourceLabel": "Associated Press, US equity closes, 27 November 2026",
+      "sourceUrl": "https://apnews.com/article/wall-street-stocks-dow-nasdaq-04dab6079cf7f3dfe7285a3cc1f240a2"
+    },
+    {
+      "label": "Nasdaq Composite",
+      "shortLabel": "Nasdaq Composite",
+      "value": 24129.5,
+      "previousValue": 22617.73,
+      "unit": "index points",
+      "weeklyChange": 6.68,
+      "changeUnit": "%",
+      "verification": "verified",
+      "sourceLabel": "Associated Press, US equity closes, 27 November 2026",
+      "sourceUrl": "https://apnews.com/article/wall-street-stocks-dow-nasdaq-04dab6079cf7f3dfe7285a3cc1f240a2"
+    },
+    {
+      "label": "Dow Jones Industrial Average",
+      "shortLabel": "Dow Jones",
+      "value": 50774.94,
+      "previousValue": 48147.33,
+      "unit": "index points",
+      "weeklyChange": 5.46,
+      "changeUnit": "%",
+      "verification": "verified",
+      "sourceLabel": "Associated Press, US equity closes, 27 November 2026",
+      "sourceUrl": "https://apnews.com/article/wall-street-stocks-dow-nasdaq-04dab6079cf7f3dfe7285a3cc1f240a2"
+    },
+    {
+      "label": "US 10-year Treasury par yield",
+      "shortLabel": "US 10-year yield",
+      "value": 4.94,
+      "previousValue": 4.92,
+      "unit": "%",
+      "weeklyChange": 2,
+      "changeUnit": "bp",
+      "verification": "verified",
+      "sourceLabel": "US Treasury, November 2026 daily par yield curve",
+      "sourceUrl": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?field_tdr_date_value_month=202611&type=daily_treasury_yield_curve"
+    }
+  ],
+  "note": "20–27 November 2026. Equity changes are close-to-close price returns excluding dividends. The Treasury figure is a daily constant-maturity par yield. One basis point equals 0.01 percentage points.",
+  "summary": "Equity price returns · Yield change in basis points"
+}

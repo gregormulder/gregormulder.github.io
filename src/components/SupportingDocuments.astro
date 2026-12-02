@@ -1,0 +1,23 @@
+---
+import { documentsFor } from '../lib/documents';
+import { displayDate } from '../lib/content';
+interface Props { entryId: string; }
+const documents = documentsFor(Astro.props.entryId);
+---
+{documents.length > 0 && <section class="study-downloads" aria-label="Supporting documents">
+  <h2>Supporting documents</h2>
+  <ul role="list">{documents.map(document => <li>
+    <a href={document.url} download={document.file}>{document.title} <small>({document.format})</small></a>
+    <p>{document.description}</p>
+    <p class="file-source">{document.source} · <time datetime={document.sourceDate}>{displayDate(document.sourceDate)}</time></p>
+  </li>)}</ul>
+</section>}
+<style>
+  .study-downloads { margin-top: 2rem; }
+  .study-downloads ul { padding: 0; margin: 0; list-style: none; }
+  .study-downloads li { padding-block: 1rem; border-top: 1px solid var(--line); }
+  .study-downloads a { color: var(--ink); font-weight: 600; text-underline-offset: .2em; }
+  .study-downloads small { font-size: .83em; }
+  .study-downloads p { margin: .35rem 0 0; line-height: 1.5; }
+  .study-downloads .file-source { font-size: .88rem; color: var(--muted); }
+</style>

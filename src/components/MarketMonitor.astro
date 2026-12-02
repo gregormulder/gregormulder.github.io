@@ -1,0 +1,221 @@
+---
+import { equityCloses, treasuryClose, treasurySource, formatLevel, formatDailyDate, signed } from '../data/market-monitor';
+// Optional public endpoint operated under a licence for these cash-index closes.
+const licensedFeed = process.env.PUBLIC_INDEX_CLOSE_FEED;
+if (licensedFeed) {
+  const url = new URL(licensedFeed);
+  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
+    throw new Error('PUBLIC_INDEX_CLOSE_FEED must be a public HTTPS URL without credentials or query parameters.');
+  }
+}
+const repository = process.env.GITHUB_REPOSITORY || 'gregormulder/gregormulder.github.io';
+const feed = `https://raw.githubusercontent.com/${repository}/market-monitor-data/treasury.json`;
+---
+<section class="monitor" aria-label="Daily market monitor" data-market-monitor data-feed={feed} data-index-feed={licensedFeed}>
+  <div class="container">
+    <div class="monitor-title"><h2>Market monitor</h2><span>Daily moves</span></div>
+    <div class="quotes">
+      {!licensedFeed && <section class="provider" data-provider hidden aria-label="Equity index quotes">
+        <h3>Equity indices <small>Delayed quotes</small></h3>
+        <div data-widget-slot></div>
+        <div class="source"><a href="https://www.macroaxis.com/invest/financialContent">Financial Content</a> by <a href="https://www.macroaxis.com/invest/wealth-management">Macroaxis</a></div>
+      </section>}
+      {equityCloses.map(quote => {
+        const move = (quote.level / quote.previous - 1) * 100;
+        return <div class="instrument" data-equity={quote.id}>
+          <h3>{quote.name}</h3>
+          <div class="reading"><strong>{formatLevel(quote.level)}</strong><span class:list={['move', {up:move > 0, down:move < 0}]}>{signed(move,2)}%</span></div>
+          <p class="session"><time datetime={quote.date}>{formatDailyDate(quote.date)}</time> · {quote.session}</p>
+          <a class="source" href={quote.url}>{quote.source}</a>
+        </div>;
+      })}
+      <div class="instrument treasury" data-date={treasuryClose.date}>
+        <h3>US 10-year Treasury yield</h3>
+        <div class="reading"><strong data-rate>{formatLevel(treasuryClose.level)}%</strong><span class="move" data-rate-change>{signed(Math.round((treasuryClose.level - treasuryClose.previous)*100),0)} bp</span></div>
+        <p class="session"><time data-rate-date datetime={treasuryClose.date}>{formatDailyDate(treasuryClose.date)}</time> · Daily observation</p>
+        <a class="source" href={treasurySource}>Federal Reserve / FRED</a>
+      </div>
+    </div>
+    <details class="monitor-notes">
+      <summary>Sources and updates</summary>
+      <div data-closing-history></div>
+      <div class="notes-body">
+        <div><p>Equity levels are index points. The percentage change compares a closing level with the previous session’s close and excludes dividends. {licensedFeed ? 'Each index uses the dated close from its named source.' : 'The online watchlist requests delayed S&P 500, Nasdaq Composite and Hang Seng cash index levels from Macroaxis. Quote times follow each market’s session. The dated closing observations provide a reference when the provider is unavailable.'}</p>
+          <p>The Treasury series is the Federal Reserve’s daily 10-year constant-maturity yield, quoted in per cent. Its change since the previous observation is shown in basis points. One basis point is 0.01 percentage points.</p>
+          {licensedFeed && <p data-index-status role="status">Showing the dated editorial closes.</p>}
+          <p data-widget-status role="status"></p>
+          <p class="rate-status" data-rate-status role="status">Showing the dated Federal Reserve observation.</p>
+        </div>
+        <div class="hong-kong"><h3>Hong Kong closing quote</h3>
+          <p>TradingView carries end-of-day values for the Hang Seng cash index.</p>
+          <div class="tradingview-widget-container" data-hsi-host><div class="tradingview-widget-container__widget"></div></div>
+          <p data-hsi-status role="status"></p>
+          <a class="source" href="https://www.tradingview.com/symbols/HSI-HSI/">Hang Seng Index on TradingView</a>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+<script>
+  import { formatDailyDate, formatLevel, signed } from '../data/market-monitor';
+  const today = new Date().toISOString().slice(0,10);
+  function observationDate(value: unknown): value is string {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value > today) return false;
+    const milliseconds = Date.parse(value+'T00:00:00Z');
+    return Number.isFinite(milliseconds) && new Date(milliseconds).toISOString().startsWith(value);
+  }
+  async function refreshTreasury(monitor: HTMLElement) {
+    const status = monitor.querySelector<HTMLElement>('[data-rate-status]')!;
+    const date = monitor.querySelector<HTMLTimeElement>('[data-rate-date]')!;
+    status.textContent = 'Checking the daily Federal Reserve release…';
+    try {
+      const response = await fetch(monitor.dataset.feed!, {credentials:'omit', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(6500)});
+      if (!response.ok) throw new Error('Feed unavailable');
+      const quote = await response.json();
+      if (!quote || quote.series !== 'DGS10' || !observationDate(quote.date) || !observationDate(quote.previousDate) || quote.previousDate >= quote.date || quote.date < date.dateTime || !Number.isFinite(quote.level) || !Number.isFinite(quote.previous)) throw new Error('Invalid or older observation');
+      monitor.querySelector<HTMLElement>('[data-rate]')!.textContent = formatLevel(quote.level)+'%';
+      monitor.querySelector<HTMLElement>('[data-rate-change]')!.textContent = signed(Math.round((quote.level - quote.previous)*100),0)+' bp';
+      date.dateTime=quote.date; date.textContent=formatDailyDate(quote.date);
+      status.textContent=`Treasury change from ${formatLevel(quote.previous)}% on ${formatDailyDate(quote.previousDate)}. Latest observation in the daily feed: ${formatDailyDate(quote.date)}.`;
+    } catch {
+      status.textContent='The update feed is unavailable. The dated Treasury observation is shown above.';
+    }
+  }
+  async function refreshEquities(monitor: HTMLElement) {
+    const endpoint = monitor.dataset.indexFeed;
+    const status = monitor.querySelector<HTMLElement>('[data-index-status]');
+    if (!endpoint || !status) return;
+    status.textContent = 'Checking the latest licensed closing observations…';
+    try {
+      const response = await fetch(endpoint, {credentials:'omit', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(6500)});
+      if (!response.ok) throw new Error('Index feed unavailable');
+      const quotes = await response.json();
+      let refreshed = 0;
+      for (const tile of monitor.querySelectorAll<HTMLElement>('[data-equity]')) {
+        const id = tile.dataset.equity!;
+        const quote = quotes[id];
+        const date = tile.querySelector('time')!;
+        if (!quote || quote.instrument !== id || quote.basis !== 'official-close' ||
+            !observationDate(quote.date) || !observationDate(quote.previousDate) || quote.previousDate >= quote.date ||
+            quote.date < date.dateTime || !Number.isFinite(quote.level) || !Number.isFinite(quote.previous) ||
+            quote.previous <= 0 || quote.level <= 0 || typeof quote.provider !== 'string' || !quote.provider.trim() ||
+            typeof quote.sourceUrl !== 'string' || !quote.sourceUrl.startsWith('https://')) continue;
+        const change = (quote.level / quote.previous - 1) * 100;
+        tile.querySelector('strong')!.textContent = formatLevel(quote.level);
+        const move = tile.querySelector<HTMLElement>('.move')!;
+        move.textContent = signed(change,2) + '%';
+        move.classList.toggle('up',change > 0);
+        move.classList.toggle('down',change < 0);
+        date.dateTime = quote.date;
+        date.textContent = formatDailyDate(quote.date);
+        // Licensed records describe exchange sessions, including early closes.
+        date.parentElement!.replaceChildren(date, id === 'hang-seng' ? ' · Hong Kong close (HKT)' : ' · New York close (ET)');
+        const source = tile.querySelector('a')!;
+        source.textContent = quote.provider;
+        source.href = quote.sourceUrl;
+        refreshed++;
+      }
+      status.textContent = refreshed + ' of 3 index tiles refreshed. Each tile shows its own session date and source.';
+    } catch {
+      status.textContent = 'The index feed is unavailable. The dated editorial closes are shown.';
+    }
+  }
+
+  function mountIndexWatchlist(monitor: HTMLElement) {
+    const panel = monitor.querySelector<HTMLElement>('[data-provider]');
+    if (!panel) return;
+    const status = monitor.querySelector<HTMLElement>('[data-widget-status]')!;
+    const frame = document.createElement('iframe');
+    frame.title = 'Macroaxis delayed quotes for the S&P 500, Nasdaq Composite and Hang Seng';
+    frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
+    // Isolate the provider's document-writing script from the research page and its navigation.
+    const widget = 'https://www.macroaxis.com/widgets/url.jsp?t=15&s=GSPC.INDX,IXIC.INDX,HSI.INDX&theme=light';
+    frame.srcdoc = `<!doctype html><html lang="en"><meta charset="utf-8"><style>body{margin:0}iframe{max-width:100%}</style>
+      <script src="${widget.replaceAll('&','&amp;')}"><\/script><div class="macroaxis-copyright"></div>
+      <script>
+      const ready = () => {
+        if (document.querySelector('iframe, table tr td')) {
+          parent.postMessage('index-widget-mounted', '*');
+          return true;
+        }
+        return false;
+      };
+      const observer = new MutationObserver(() => { if (ready()) observer.disconnect(); });
+      if (!ready()) observer.observe(document.body, {childList:true, subtree:true});
+      <\/script></html>`;
+    const slot = panel.querySelector<HTMLElement>('[data-widget-slot]')!;
+    const history = monitor.querySelector<HTMLElement>('[data-closing-history]')!;
+    status.textContent = 'Checking the index provider. Dated closing observations are available.';
+    const unavailable = window.setTimeout(() => {
+      status.textContent = 'The provider display could not be confirmed. Showing the dated closing observations.';
+    }, 9000);
+    function onMessage(event: MessageEvent) {
+      if (event.source !== frame.contentWindow || event.data !== 'index-widget-mounted') return;
+      window.removeEventListener('message', onMessage);
+      window.clearTimeout(unavailable);
+      panel!.hidden = false;
+      const heading = document.createElement('h3');
+      heading.textContent = 'Reference closing observations';
+      history.append(heading);
+      const closes = document.createElement('div');
+      closes.className = 'reference-closes';
+      closes.append(...monitor.querySelectorAll('[data-equity]'));
+      history.append(closes);
+      status.textContent = 'Macroaxis supplies the delayed watchlist. If a quote is unavailable, use the dated reference closes here.';
+    }
+    window.addEventListener('message', onMessage);
+    slot.append(frame);
+  }
+  function mountHangSeng(monitor: HTMLElement) {
+    const host=monitor.querySelector<HTMLElement>('[data-hsi-host]')!;
+    const status=monitor.querySelector<HTMLElement>('[data-hsi-status]')!;
+    const script=document.createElement('script');
+    script.src='https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js';
+    script.async=true;
+    script.textContent=JSON.stringify({symbol:'HSI:HSI',width:'100%',isTransparent:true,colorTheme:'light',locale:'en'});
+    status.textContent='Requesting the provider’s closing quote…';
+    const timer=window.setTimeout(()=>{status.textContent='For the latest provider reading, open the Hang Seng Index link below.';},7000);
+    host.addEventListener('load',event=>{
+      if (event.target instanceof HTMLIFrameElement) {window.clearTimeout(timer); status.textContent='End-of-day display supplied by TradingView.';}
+    },true);
+    script.onerror=()=>{window.clearTimeout(timer);status.textContent='The provider display is unavailable. The dated Hong Kong close remains above.';};
+    host.append(script);
+  }
+  document.querySelectorAll<HTMLElement>('[data-market-monitor]').forEach(monitor=>{
+    if (document.documentElement.hasAttribute('data-offline-preview') || location.protocol === 'file:') {
+      monitor.querySelector<HTMLElement>('[data-rate-status]')!.textContent = 'Offline preview · Dated closing observations are shown above.';
+      monitor.querySelector<HTMLElement>('[data-hsi-status]')!.textContent = 'The provider quote is available on the online site.';
+      return;
+    }
+    mountIndexWatchlist(monitor);
+    const refresh = () => {
+      if (document.hidden) return;
+      void refreshTreasury(monitor);
+      void refreshEquities(monitor);
+    };
+    refresh();
+    window.setInterval(refresh, 15 * 60 * 1000);
+    const details=monitor.querySelector('details')!;
+    const requestWidget=()=>{if(details.open){details.removeEventListener('toggle',requestWidget); mountHangSeng(monitor);}};
+    details.addEventListener('toggle', requestWidget);
+  });
+</script>
+<style>
+  .monitor{border-block:1px solid var(--line);background:var(--paper);padding:1.1rem 0 .8rem;color:var(--ink)}
+  .monitor-title,.reading{display:flex;align-items:baseline;gap:.65rem;flex-wrap:wrap}.monitor-title{justify-content:space-between}
+  .monitor-title h2{font-family:var(--serif);font-size:1.45rem;line-height:1.15;letter-spacing:-.035em;margin:0}.monitor-title span,.session,.source,.monitor-notes{font-size:.8rem;color:var(--muted)}
+  .quotes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:.9rem 0 .7rem;gap:.8rem 0}
+  .instrument{padding-inline:clamp(.65rem,1.6vw,1.6rem);border-left:1px solid var(--line)}.instrument:first-child{padding-left:0;border:0}
+  .instrument h3,.hong-kong h3{font:600 .92rem/1.3 var(--sans);margin:0 0 .4rem}.reading{gap:.3rem .65rem}.reading strong{font:500 clamp(1.25rem,1.65vw,1.6rem)/1.2 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.045em}.move{font:500 .84rem var(--mono);color:#414f58}.up{color:#266b51}.down{color:#8c4240}
+  .session{margin:.4rem 0 .15rem;line-height:1.4}.source{text-underline-offset:3px}.monitor-notes{border-top:1px solid var(--line);padding-top:.55rem;line-height:1.5}.monitor-notes summary{cursor:pointer;width:fit-content;min-height:1.5rem}.notes-body{display:grid;grid-template-columns:1.3fr 1fr;gap:2rem;padding:.6rem 0}.notes-body p{margin:.25rem 0 .7rem}.hong-kong{max-width:26rem}.rate-status{color:var(--ink)}
+  @media(max-width:54rem){.quotes{grid-template-columns:repeat(2,minmax(0,1fr))}.instrument:nth-child(odd){padding-left:0;border:0}.instrument h3{font-size:.88rem}.notes-body{grid-template-columns:1fr;gap:.5rem}}
+</style>
+
+<style>
+  .provider{grid-column:span 3;min-width:0}
+  .provider h3,[data-closing-history] h3{font:600 .92rem var(--sans);margin:0 0 .4rem}
+  .provider small{font-weight:400;margin-left:.4rem;color:var(--muted)}
+  .provider :global(iframe){width:100%;height:12rem;border:0;display:block}
+  [data-closing-history] :global(.reference-closes){display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.75rem;margin:.75rem 0}
+  @media(max-width:54rem){.provider{grid-column:1/-1}}
+</style>

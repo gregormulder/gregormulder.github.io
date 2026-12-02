@@ -1,0 +1,78 @@
+---
+import { uraniumDeliveryPrices as deliveries } from '../data/uranium-prices';
+
+const { rows } = deliveries;
+const first = rows[0];
+const last = rows[rows.length - 1];
+const width = 520;
+const plot = {left: 37, top: 20, right: width - 24, bottom: 173};
+const maximum = Math.ceil(Math.max(...rows.flatMap(r => [r.spot, r.term])) / 20) * 20;
+const ticks = Array.from({length: maximum / 20 + 1}, (_, i) => i * 20);
+const x = (year: number) => plot.left + (year - first.year) / (last.year - first.year) * (plot.right - plot.left);
+const y = (price: number) => plot.bottom - price / maximum * (plot.bottom - plot.top);
+const series = [
+  {key: 'spot', title: 'Spot contracts'},
+  {key: 'term', title: 'Long-term contracts'},
+] as const;
+---
+<section aria-labelledby="uranium-price-evidence" class="price-evidence">
+  <h3 id="uranium-price-evidence">Spot prices and the cost of contracted fuel</h3>
+  <p>Cameco averages UxC and TradeTech’s month-end assessments in US dollars per pound of U₃O₈. Between December 2025 and November 2026, the long-term indicator moved higher while the spot series rose and fell. In November, spot eased as the long-term indicator increased. I would check whether utilities also signed contracts for meaningful volumes before drawing a conclusion about demand. <a href="https://www.cameco.com/invest/markets/uranium-price">Cameco’s monthly chart and price table</a></p>
+  <figure aria-labelledby="uranium-eia-heading">
+    <figcaption><strong id="uranium-eia-heading">What US nuclear utilities paid for delivered uranium</strong>
+      <span>Annual weighted-average price in nominal US dollars per pound of U₃O₈ equivalent, {first.year}–{last.year}.</span>
+    </figcaption>
+    <div class="price-legend">
+      {series.map(s => <span><i class={s.key} aria-hidden="true"></i>{s.title}</span>)}
+    </div>
+    <svg viewBox={'0 0 '+width+' 205'} role="img" aria-labelledby="delivery-chart-title delivery-chart-desc">
+      <title id="delivery-chart-title">US uranium delivery prices by contract type, {first.year}–{last.year}</title>
+      <desc id="delivery-chart-desc">Both series rose over the period. Spot deliveries averaged 75.83 dollars per pound in 2025 and long-term deliveries averaged 55.91. Exact annual observations follow in the data table.</desc>
+      {ticks.map(tick => <g>
+        <line class="grid" x1={plot.left} x2={plot.right} y1={y(tick)} y2={y(tick)} />
+        <text x={plot.left - 7} y={y(tick) + 4} text-anchor="end">{tick}</text>
+      </g>)}
+      {rows.map(row => <text x={x(row.year)} y="196" text-anchor="middle">{row.year}</text>)}
+      {series.map(s => <g class={s.key}>
+        <polyline points={rows.map(row => x(row.year)+','+y(row[s.key])).join(' ')} />
+        {rows.map(row => <circle cx={x(row.year)} cy={y(row[s.key])} r="3.5" />)}
+      </g>)}
+    </svg>
+    <p class="source">Source · US Energy Information Administration, Form EIA-858. <a href={deliveries.source}>{deliveries.edition}, table S1b</a>.</p>
+    <details>
+      <summary>Annual data and definitions</summary>
+      <table tabindex="0">
+        <caption>Weighted-average delivery prices, US$/lb U₃O₈ equivalent</caption>
+        <thead><tr><th scope="col">Delivery year</th><th scope="col">Spot</th><th scope="col">Long-term</th></tr></thead>
+        <tbody>{rows.map(row => <tr><th scope="row">{row.year}</th><td>{row.spot.toFixed(2)}</td><td>{row.term.toFixed(2)}</td></tr>)}</tbody>
+      </table>
+      <p>EIA classifies a spot contract as one usually delivered in full within one year of signing. A long-term contract allows one or more deliveries after the first year. Its survey covers purchases by owners and operators of US civilian nuclear reactors.</p>
+    </details>
+  </figure>
+  <p>In 2025 the average US utility paid a lower price for long-term deliveries than for spot deliveries. A contract signed years earlier can still determine the price paid today. I would model a producer’s revenue from its delivery schedule, contract terms and costs before assuming that higher indicators will lift earnings.</p>
+</section>
+<style>
+  .price-evidence { margin-block: 2rem; min-width: 0; }
+  .price-evidence figure { margin: 1.25rem 0; padding: clamp(.85rem,2.5vw,1.4rem); border: 1px solid var(--line, #d9d7ce); }
+  figcaption strong, figcaption span { display: block; }
+  figcaption strong { font-size: 1.1rem; }
+  figcaption span, .source { margin-top: .35rem; font-size: .89rem; line-height: 1.5; }
+  .price-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin: 1rem 0 .25rem; }
+  .price-legend span { display: inline-flex; align-items: center; gap: .45rem; font-size: .9rem; }
+  .price-legend i { display: inline-block; width: 1.5rem; border-top: 3px solid #204b60; }
+  .price-legend i.term { border-top: 3px dashed #966524; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font: 13px system-ui,sans-serif; fill: #40525c; }
+  .grid { stroke: #d1d6d5; stroke-width: 1; }
+  svg .spot { color: #204b60; }
+  svg .term { color: #966524; }
+  polyline { fill: none; stroke: currentColor; stroke-width: 2.5; }
+  .term polyline { stroke-dasharray: 7 4; }
+  circle { fill: currentColor; }
+  summary { cursor: pointer; font-weight: 600; }
+  details { margin-top: 1rem; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; padding: .7rem 0 .3rem; }
+  th,td { padding: .4rem; border-bottom: 1px solid var(--line,#d9d7ce); text-align: right; }
+  th:first-child { text-align: left; }
+</style>

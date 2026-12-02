@@ -1,0 +1,37 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { displayDate, evaluations, entryUrl } from '../../lib/content';
+import { href } from '../../lib/urls';
+import '../../styles/research.css';
+const records = await evaluations();
+---
+<Layout title="Forecast record" description="The original market thesis, observable tests, review dates and eventual outcomes for specific forecasts.">
+  <main class="container research-wrap" id="main-content">
+    <header class="research-hero">
+      <p class="archive-path"><a href={href('/research/')}>Research archive</a> / Forecast reviews</p>
+      <p class="eyebrow">Forecast accountability</p><h1>Forecast record</h1>
+      <p class="intro">Each forecast keeps its original horizon and observable tests. At review, the evidence, the outcome and what can be learned sit alongside the original view.</p>
+    </header>
+    {records.length ? records.map(record =>
+      <article class="record-card" id={record.id}>
+        <p class="eyebrow">{record.assessment}{record.assessmentStatus === 'draft' ? ' · Draft record' : ''}</p>
+        <h2><a href={entryUrl(record.source)}>{record.source.data.title}</a></h2>
+        <p>{record.thesis}</p>
+        <dl><dt>Forecast date</dt><dd><time datetime={record.forecastDate}>{displayDate(record.forecastDate)}</time></dd>
+          <dt>Horizon</dt><dd>{record.horizon}</dd><dt>Indicator</dt><dd>{record.indicator}</dd>
+          <dt>Confirmation</dt><dd>{record.confirmation}</dd><dt>Invalidation</dt><dd>{record.invalidation}</dd>
+          {record.scheduled !== record.reviewDate && <><dt>Scheduled review</dt><dd><time datetime={record.scheduled}>{displayDate(record.scheduled)}</time></dd></>}
+          <dt>{record.assessment === 'Pending' ? 'Scheduled review' : 'Reviewed'}</dt><dd><time datetime={record.reviewDate}>{displayDate(record.reviewDate)}</time></dd>
+          {record.outcome && <><dt>What happened</dt><dd>{record.outcome}</dd></>}
+          {record.lessons && <><dt>Lessons learned</dt><dd>{record.lessons}</dd></>}
+          {record.sources.length > 0 && <><dt>Outcome evidence</dt><dd>{record.sources.map(source => <p><a class="reference-link" href={source.url}>{source.label}</a></p>)}</dd></>}
+        </dl>
+        {record.reviews.length > 1 && <details><summary>Earlier assessments</summary>{record.reviews.slice(0,-1).map(review => <section>
+          <h3>{displayDate(review.date)} · {review.assessment}</h3><p>{review.outcome}</p><p>{review.lessons}</p>
+          <ul>{review.sources.map(source => <li><a class="reference-link" href={source.url}>{source.label}</a></li>)}</ul>
+        </section>)}</details>}
+        <a class="reference-link" href={entryUrl(record.source)}>Read the original outlook</a>
+      </article>
+    ) : <p class="prose-empty">The first dated forecast will appear alongside its originating outlook. <a class="reference-link" href={href('/methodology/')}>Read the research process</a>.</p>}
+  </main>
+</Layout>

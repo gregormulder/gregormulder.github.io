@@ -1,0 +1,30 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { displayDate, entries, entryUrl } from '../../lib/content';
+import { href } from '../../lib/urls';
+import '../../styles/research.css';
+const all = (await entries()).filter(entry => entry.data.thesis);
+const earlier = new Set(all.map(entry => entry.data.thesis?.previous));
+const latest = all.filter(entry => !earlier.has(entry.id))
+  .sort((a, b) => (a.data.featured ?? Number.MAX_SAFE_INTEGER) - (b.data.featured ?? Number.MAX_SAFE_INTEGER));
+---
+<Layout title="Structural thesis tracker" description="Dated research hypotheses, changes in the evidence and archived assessments across structural investment themes.">
+  <main class="container research-wrap" id="main-content">
+    <header class="research-hero">
+      <p class="archive-path"><a href={href('/research/')}>Research archive</a> / Sector research</p>
+      <p class="eyebrow">Long-term research</p><h1>Structural thesis tracker</h1>
+      <p class="intro">Follow each theme from the first research question to its latest assessment. Earlier versions retain the assumptions and evidence available at the time.</p>
+    </header>
+    {latest.length ? latest.map(entry => {
+      const assessment = entry.data.thesis!;
+      return <article class="record-card">
+        <p class="eyebrow">{assessment.status} · {entry.data.horizon}</p><h2><a href={entryUrl(entry)}>{entry.data.title}</a></h2>
+        <p>{entry.data.summary}</p>
+        <dl><dt>First recorded</dt><dd><time datetime={assessment.originalDate}>{displayDate(assessment.originalDate)}</time></dd>
+          <dt>Latest assessment</dt><dd><time datetime={assessment.reviewDate}>{displayDate(assessment.reviewDate)}</time></dd>
+          <dt>Change at review</dt><dd>{assessment.changes}</dd></dl>
+        <a class="reference-link" href={entryUrl(entry)}>Read assessment and history</a>
+      </article>
+    }) : <p class="prose-empty">Themes enter the tracker with a dated hypothesis, risks and observable tests. <a class="reference-link" href={href('/methodology/')}>Explore the research process</a>.</p>}
+  </main>
+</Layout>

@@ -1,0 +1,12 @@
+---
+interface Props { slug: string; }
+const { slug } = Astro.props;
+---
+{slug === 'ubs-credit-suisse' && <p class="project-photo-credit" data-paradeplatz-credit hidden>
+  <a href="https://commons.wikimedia.org/wiki/File:Credit_Suisse_and_UBS_buildings_at_Paradeplatz,_Z%C3%BCrich,_Switzerland_(Ank_Kumar,_Infosys_Limited).jpg">Paradeplatz, Zürich</a> ·
+  Ank Kumar, 2019 · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Cropped to fit.
+</p>}
+<style>
+  .project-photo-credit { position: relative; z-index: 1; margin: .55rem 0 0; color: var(--muted); font: .8rem/1.55 var(--sans); }
+  .project-photo-credit a { color: inherit; text-underline-offset: .18em; }
+</style>

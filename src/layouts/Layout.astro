@@ -1,0 +1,39 @@
+---
+import Header from '../components/Header.astro';
+import {href} from '../lib/urls';
+import {isReview} from '../lib/content';
+import '@fontsource/baskervville/latin-400.css';
+import '@fontsource/baskervville/latin-400-italic.css';
+import '@fontsource/dm-sans/latin-400.css';
+import '@fontsource/dm-sans/latin-500.css';
+import '@fontsource/dm-sans/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '../styles/global.css';
+interface Props {title:string;description:string;draft?:boolean;article?:{date?:string;updated?:string}}
+const {title,description,draft=false,article}=Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const home=Astro.url.pathname===href('/');
+const fullTitle=home?'Gregor Mulder | Markets, Research & Selected Work':title+' | Gregor Mulder';
+const person={'@type':'Person',name:'Gregor Mulder',url:new URL(href('/'),Astro.site).href};
+const entity=article?{'@type':'Article',headline:title,description,author:person,url:canonical,...(!draft&&article.date?{datePublished:article.date,dateModified:article.updated||article.date}:{})}:home?person:{'@type':'WebPage',name:title,description,url:canonical};
+const image=new URL(href('/images/editorial-share.jpg'),Astro.site).href;
+---
+<!doctype html><html lang="en-GB"><head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="theme-color" content="#101f30"/><title>{fullTitle}</title><meta name="description" content={description}/>
+  {(isReview||draft)&&<meta name="robots" content="noindex, nofollow"/>}
+  <link rel="icon" type="image/svg+xml" href={href('/favicon.svg')}/><link rel="canonical" href={canonical}/>
+  <link rel="alternate" type="application/rss+xml" title="Gregor Mulder — Research" href={href('/rss.xml')}/>
+  <meta property="og:site_name" content="Gregor Mulder"/><meta property="og:type" content={article?'article':'website'}/><meta property="og:locale" content="en_GB"/>
+  <meta property="og:title" content={fullTitle}/><meta property="og:description" content={description}/><meta property="og:url" content={canonical}/>
+  <meta property="og:image" content={image}/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/>
+  <meta property="og:image:alt" content="Gregor Mulder, Markets, Research & Selected Work. Editorial illustration of the City of London."/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org',...entity}).replace(/</g,'\\u003c')}/>
+</head><body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <Header/>
+  {isReview&&!home&&<div class="review-line"><div class="container"><span class="review-marker"></span>Editorial preview{draft?' · Draft for review':''}</div></div>}
+  <slot/>
+  <footer class="footer"><div class="container footer-inner"><a class="footer-brand" href={href('/')}>Gregor Mulder</a><p>Markets, Research &amp; Selected Work</p><nav aria-label="Footer navigation"><a href={href('/research/')}>Archive</a><a href={href('/methodology/')}>Methodology</a><a href={href('/contact/')}>Contact</a><a href={href('/rss.xml')}>RSS</a></nav></div></footer>
+</body></html>

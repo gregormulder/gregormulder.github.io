@@ -1,0 +1,40 @@
+---
+import { projectPhotos } from '../lib/profile';
+import { href } from '../lib/urls';
+
+interface Props { slug: string; }
+const { slug } = Astro.props;
+const photo = projectPhotos(slug)[0];
+const merger = slug === 'ubs-credit-suisse';
+---
+{photo && <img class="project-cover" src={photo.src} srcset={photo.srcset}
+  sizes="(max-width: 42rem) 90vw, (max-width: 64rem) 44vw, 26rem"
+  alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" decoding="async"/>}
+{!photo && merger && <img class="project-cover model" data-paradeplatz-cover src={href('/images/projects/merger-discount-rates.svg')}
+  alt="The academic merger model tests discount rates of 10%, 11% and 12%." width="800" height="328" loading="lazy" decoding="async"/>}
+<script>
+  // Offline review stays self-contained. The local cover remains visible throughout loading.
+  if (!document.querySelector('[data-offline-preview]') && location.protocol !== 'file:') {
+    const file = 'Credit_Suisse_and_UBS_buildings_at_Paradeplatz%2C_Z%C3%BCrich%2C_Switzerland_%28Ank_Kumar%2C_Infosys_Limited%29.jpg';
+    const thumbnail = `https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/${file}/1280px-${file}`;
+    for (const cover of document.querySelectorAll<HTMLImageElement>('[data-paradeplatz-cover]')) {
+      const credit = cover.closest('article')?.querySelector<HTMLElement>('[data-paradeplatz-credit]');
+      if (!credit) continue;
+      const photograph = new Image();
+      photograph.referrerPolicy = 'no-referrer';
+      photograph.decoding = 'async';
+      photograph.onload = () => {
+        cover.referrerPolicy = 'no-referrer';
+        cover.src = thumbnail;
+        cover.alt = 'Credit Suisse and UBS buildings overlooking Paradeplatz on a rainy evening in Zürich, photographed in 2019.';
+        cover.classList.remove('model');
+        credit.hidden = false;
+      };
+      photograph.src = thumbnail;
+    }
+  }
+</script>
+<style>
+  .project-cover { display: block; width: 100%; height: auto; aspect-ratio: 32 / 13; object-fit: cover; }
+  .project-cover.model { object-fit: contain; background: #172b38; }
+</style>

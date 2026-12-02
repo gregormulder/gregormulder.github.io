@@ -1,0 +1,65 @@
+---
+import UraniumPrices from './UraniumPrices.astro';
+import review from '../data/uranium-reviews/uranium-supply-demand.json';
+import { displayDate } from '../lib/content';
+
+const { demand, monitor } = review;
+const format = new Intl.NumberFormat('en-GB');
+const axisEnd = Math.ceil(Math.max(...demand.rows.map(row => row.tonnes)) / 50000) * 50000;
+---
+<section class="uranium-evidence" aria-labelledby="uranium-evidence">
+  <h2 id="uranium-evidence">Uranium demand and price evidence</h2>
+  <figure aria-labelledby="demand-caption" aria-describedby="demand-definition">
+    <figcaption id="demand-caption"><strong>Global annual reactor requirements for uranium</strong><br />2025 estimate and 2040 scenarios · tonnes of uranium (tU) per year</figcaption>
+    <div class="demand-bars" role="img" aria-label={demand.rows.map(row => row.label + ', ' + row.qualifier.toLowerCase() + ' ' + format.format(row.tonnes) + ' tonnes of uranium per year').join('. ')}>
+      {demand.rows.map(row => <div class="bar-row" aria-hidden="true">
+        <span class="bar-label">{row.label}</span>
+        <span class="bar-scale"><span class:list={['bar',{estimate:row.year === 2025}]} style={{width: (row.tonnes / axisEnd * 100) + '%'}}></span></span>
+        <span class="bar-value">{row.qualifier === 'Over' ? '>' : '≈'}{format.format(row.tonnes)}</span>
+      </div>)}
+      <div class="axis" aria-hidden="true"><span>0</span><span>{format.format(axisEnd)} tU</span></div>
+    </div>
+    <p id="demand-definition">Each bar starts at zero. The 2040 bars end at the thresholds stated by the World Nuclear Association. Actual outcomes may fall outside these scenarios. The figures describe reactor fuel requirements in tonnes of uranium content, a different unit from pounds of uranium oxide.</p>
+    <details>
+      <summary>View underlying scenario values</summary>
+      <table tabindex="0">
+        <caption>Annual world reactor requirements in tU</caption>
+        <thead><tr><th scope="col">Year and basis</th><th scope="col">Uranium required</th></tr></thead>
+        <tbody>{demand.rows.map(row => <tr><th scope="row">{row.label}</th><td>{row.qualifier} {format.format(row.tonnes)} tU</td></tr>)}</tbody>
+      </table>
+    </details>
+    <p class="source">Source · <a href={demand.url}>{demand.source}</a></p>
+  </figure>
+  <UraniumPrices />
+</section>
+
+<section class="uranium-monitor" aria-labelledby="uranium-monitor">
+  <h2 id="uranium-monitor">What I monitor</h2>
+  <p>Assessment dated <time datetime={review.reviewed}>{displayDate(review.reviewed)}</time>. Each indicator tests a different part of the investment case.</p>
+  {monitor.map(item => <details>
+    <summary>{item.topic}</summary>
+    <p>{item.observation}</p>
+    <p><strong>Next test.</strong> {item.test}</p>
+    <p class="source"><a href={item.url}>{item.source}</a></p>
+  </details>)}
+</section>
+<style>
+  .uranium-evidence, .uranium-monitor { margin-block: 2.5rem; min-width: 0; }
+  .uranium-evidence figure { margin: 1.25rem 0; padding: clamp(.75rem, 2vw, 1.4rem); border: 1px solid var(--line); }
+  .uranium-evidence figcaption { font-size: .95rem; line-height: 1.5; }
+  .uranium-evidence figcaption strong { font-size: 1.2rem; }
+  .demand-bars { margin: 1.5rem 0; }
+  .bar-row { display: grid; grid-template-columns: minmax(5.5rem, .42fr) minmax(4rem, 1fr) minmax(4.6rem, auto); gap: .65rem; align-items: center; margin: .6rem 0; font-size: .875rem; font-variant-numeric: tabular-nums; }
+  .bar-scale { display: block; background: #e8e5dc; }
+  .bar { display: block; min-height: .82rem; background: #2c5266; }
+  .bar.estimate { background: #8d713e; }
+  .bar-value { text-align: right; font-variant-numeric: tabular-nums; }
+  .axis { display: none; }
+  .uranium-evidence details, .uranium-monitor details { border-top: 1px solid var(--line); }
+  .uranium-evidence summary, .uranium-monitor summary { cursor: pointer; padding: .7rem 0; font-weight: 600; }
+  .uranium-evidence .source, .uranium-monitor .source, #demand-definition { font-size: .91rem; }
+  .uranium-evidence table { width: 100%; }
+  @media (max-width: 30rem) {
+    .bar-row { grid-template-columns: 5.5rem minmax(1.7rem, 1fr) 4.6rem; gap: .4rem; font-size: .81rem; }
+  }
+</style>

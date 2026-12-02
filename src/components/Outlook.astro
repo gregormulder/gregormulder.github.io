@@ -1,0 +1,92 @@
+---
+import Icon from './Icon.astro';
+import MarketMonitor from './MarketMonitor.astro';
+import {flagshipEditions} from '../lib/research-focus';
+import {displayDate,entryUrl,isReview,type Entry} from '../lib/content';
+import {href} from '../lib/urls';
+import {profile} from '../lib/profile';
+import {weeklyBulletins, bulletinUrl} from '../lib/bulletins';
+interface Props{all:Entry[]}
+const {all}=Astro.props;
+const series=['weekly','long-term'] as const;
+const titles={'weekly':'Weekly Outlook','long-term':'Long-Term Outlook'} as const;
+const labels={'weekly':'Weekly research note','long-term':'Flagship thesis · Uranium'} as const;
+const macro = all.find(entry => entry.data.category === 'long-term');
+const flagship = flagshipEditions(all)[0];
+const items = series.map(category => {
+  const latest = category === 'long-term' ? flagship ?? macro : all.find(e => e.data.category === category);
+  const candidate = category === 'weekly' ? weeklyBulletins[0] : undefined;
+  // A full outlook takes precedence for the same issue. Later bulletins remain discoverable between editions.
+  const bulletin = candidate && (!latest || candidate.date > (latest.data.date ?? '')) ? candidate : undefined;
+  const entry = bulletin ? undefined : latest;
+  const url = entry ? entryUrl(entry) : bulletin ? bulletinUrl(bulletin.id) : href('/methodology/');
+  return {category, entry, bulletin, url};
+});
+const fallbacks={
+  weekly:{title:'Reading the week across markets',summary:'A weekly outlook follows the relationship between equity prices, interest rates and credit. Explore the process behind each edition.'},
+  'long-term':{title:'Following capital through an industry',summary:'The structural outlook examines where investment creates capacity, which businesses earn the return and how much the price already assumes.'}
+};
+---
+<section class="outlook" aria-label="Market outlooks" data-outlook>
+  <div class="tabshelf"><div class="container shelf-inner">
+    <div class="series-tabs" aria-label="Research horizon">
+      {items.map(({category,url})=><a id={'tab-'+category} class:list={['series-tab',{'selected':category==='weekly'}]} data-series={category} href={url}><Icon name={category==='weekly'?'book':'layers'} size={17}/>{titles[category]}</a>)}
+    </div>
+    <p class="desk-intro">{profile.introduction}</p>
+  </div></div>
+  {items.map(({category,entry,bulletin,url},idx)=>{
+    const issue=entry?.data ?? bulletin;
+    const flag=entry?.data.status==='draft'?'Review edition':isReview?'Editorial preview':null;
+    return <div id={category} data-panel={category} hidden={idx!==0}>
+      <div class="hero-surface">
+        <div class="container hero">
+          <div class="city-art" aria-hidden="true"><img src={href(category === 'weekly' ? '/images/city-of-london.webp' : '/images/hong-kong-harbour.webp')} alt="" width="1250" height="833" fetchpriority={idx===0?'high':'auto'}/></div>
+          <div class="hero-copy">
+            <p class="hero-kicker"><span class="brass-rule"></span>{bulletin?'Weekly market bulletin':labels[category]} {flag&&<small>{flag}</small>}</p>
+            <h2>{category==='long-term' && entry?.id==='uranium-supply-demand' ? 'The structural uranium opportunity' : issue?.title??fallbacks[category].title}</h2>
+            <p class="hero-deck">{issue?.summary??fallbacks[category].summary}</p>
+            {issue&&<div class="hero-meta">
+              {issue.date&&<span><Icon name="calendar" size={15}/><span>Issue <time datetime={issue.date}>{displayDate(issue.date)}</time></span></span>}
+              {issue.horizon&&<span><Icon name="clock" size={15}/>{issue.horizon}</span>}
+            </div>}
+            {issue?.cutoff&&<div class="hero-evidence">Data through <time datetime={issue.cutoff}>{displayDate(issue.cutoff)}</time>{entry?.data.updated&&<> · Revised <time datetime={entry.data.updated}>{displayDate(entry.data.updated)}</time></>} · <a href={url+'#references'}>Source notes</a></div>}
+            <div class="hero-actions"><a class="primary-link" href={url}>{entry?(category==='long-term'?'Read the uranium thesis':'Read full outlook'):bulletin?'Read weekly bulletin':'Explore the methodology'} <Icon name="arrow" size={17}/></a><a class="secondary-link" href={href('/research/?category='+category)}><Icon name="archive" size={16}/>Series archive</a></div>
+          </div>
+        </div>
+      </div>
+      {category==='weekly' && <MarketMonitor />}
+      {category==='long-term' && macro && <div class="themes-strip"><div class="container macro-edition">
+        <div><span class="eyebrow">Broader macro outlook</span><h3><a href={entryUrl(macro)}>{macro.data.title}</a></h3></div>
+        <a class="section-link" href={entryUrl(macro)}>Read the macro outlook <Icon name="arrow" size={16}/></a>
+      </div></div>}
+    </div>
+  })}
+</section>
+<script>
+  const root=document.querySelector<HTMLElement>('[data-outlook]');
+  if(root){
+    const tabs=Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-series]'));
+    const panels=Array.from(root.querySelectorAll<HTMLElement>('[data-panel]'));
+    root.querySelector('.series-tabs')?.setAttribute('role','tablist');
+    function select(id:string,focus=false){
+      for(const tab of tabs){
+        const active=tab.dataset.series===id;
+        tab.setAttribute('role','tab'); tab.setAttribute('aria-controls',tab.dataset.series!); tab.setAttribute('aria-selected',String(active));
+        tab.tabIndex=active?0:-1; tab.classList.toggle('selected',active); if(active&&focus)tab.focus();
+      }
+      for(const panel of panels){panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','tab-'+panel.id);panel.tabIndex=0;panel.hidden=panel.id!==id}
+    }
+    function fromLocation(){select(location.hash==='#long-term'?'long-term':'weekly')}
+    function activate(tab:HTMLAnchorElement,focus:boolean){
+      const id=tab.dataset.series!; if(location.hash!=='#'+id)history.pushState(null,'','#'+id); select(id,focus);
+    }
+    for(const [i,tab] of tabs.entries()){
+      tab.addEventListener('click',event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();activate(tab,false);});
+      tab.addEventListener('keydown',event=>{
+        const targets:Record<string,number>={ArrowLeft:(i+tabs.length-1)%tabs.length,ArrowRight:(i+1)%tabs.length,Home:0,End:tabs.length-1,' ':i};
+        if(event.key in targets){event.preventDefault();activate(tabs[targets[event.key]],true)}
+      });
+    }
+    window.addEventListener('popstate',fromLocation);window.addEventListener('hashchange',fromLocation);fromLocation();
+  }
+</script>

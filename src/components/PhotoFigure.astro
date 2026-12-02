@@ -1,0 +1,42 @@
+---
+import type { photosFor } from '../lib/profile';
+
+interface Props {
+  photo: ReturnType<typeof photosFor>[number];
+  variant?: 'lead' | 'compact' | 'body' | 'portrait';
+}
+
+const { photo, variant = 'body' } = Astro.props;
+const sizes = {
+  lead: '(max-width: 42rem) 90vw, (max-width: 64rem) 46vw, 40rem',
+  compact: '(max-width: 23rem) 90vw, (max-width: 42rem) 30vw, (max-width: 64rem) 45vw, 12rem',
+  body: '(max-width: 48rem) 90vw, 42rem',
+  portrait: '(max-width: 48rem) 90vw, 30rem',
+};
+---
+<figure class:list={['photo-figure', variant]}>
+  <img src={photo.src} srcset={photo.srcset} sizes={sizes[variant]}
+    width={photo.width} height={photo.height} alt={photo.alt}
+    loading="lazy" decoding="async"/>
+  <figcaption>
+    {photo.caption}
+    {(photo.location || photo.date || photo.credit) && <span>
+      {photo.location}{photo.location && photo.date && ' · '}
+      {photo.date && <time datetime={photo.date}>{photo.date}</time>}
+      {photo.credit && <>{(photo.location || photo.date) && ' · '}{photo.credit}</>}
+    </span>}
+  </figcaption>
+</figure>
+<style>
+  .photo-figure { margin: 0; min-width: 0; }
+  .photo-figure img { display: block; width: 100%; height: auto; border-radius: .5rem; }
+  .photo-figure.portrait img { aspect-ratio: 4 / 5; object-fit: cover; object-position: center 38%; border-top-right-radius: 1.5rem; }
+  .photo-figure.lead img { aspect-ratio: 16 / 10; object-fit: cover; border-top-right-radius: clamp(1rem, 2vw, 1.8rem); }
+  .photo-figure.compact img { aspect-ratio: 6 / 5; object-fit: cover; }
+  .photo-figure figcaption { color: var(--muted); font-size: .85rem; line-height: 1.42; margin-top: .55rem; }
+  .photo-figure figcaption span { display: block; font-size: .8rem; margin-top: .15rem; }
+  .photo-figure.body { margin: 2rem 0; }
+  @media (min-width: 42.01rem) and (max-width: 64rem), (max-width: 23rem) {
+    .photo-figure.compact img { aspect-ratio: 32 / 15; }
+  }
+</style>

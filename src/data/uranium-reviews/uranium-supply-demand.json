@@ -1,0 +1,140 @@
+{
+  "reviewed": "2026-12-01",
+  "demand": {
+    "source": "World Nuclear Association, World Nuclear Fuel Report 2025",
+    "url": "https://world-nuclear.org/news-and-media/press-statements/world-nuclear-fuel-report-2025-investment-in-nuclear-fuel-cycle-needed-as-demand-for-nuclear-power-grows",
+    "rows": [
+      {
+        "label": "2025 estimate",
+        "year": 2025,
+        "qualifier": "About",
+        "tonnes": 68920
+      },
+      {
+        "label": "2040 lower",
+        "year": 2040,
+        "qualifier": "Over",
+        "tonnes": 107000
+      },
+      {
+        "label": "2040 reference",
+        "year": 2040,
+        "qualifier": "Over",
+        "tonnes": 150000
+      },
+      {
+        "label": "2040 upper",
+        "year": 2040,
+        "qualifier": "Over",
+        "tonnes": 204000
+      }
+    ]
+  },
+  "monitor": [
+    {
+      "topic": "Reactor starts, restarts and closures",
+      "observation": "Construction is under way in China and India. Approved projects and speculative plans carry different probabilities.",
+      "test": "Reconcile first concrete, first fuel, grid connection, commercial operation and retirements by unit.",
+      "source": "WNA and IAEA PRIS",
+      "url": "https://world-nuclear.org/information-library/charts/reactors-under-construction-and-planned-by-country"
+    },
+    {
+      "topic": "Reactor life extensions and energy policy",
+      "observation": "A licence extension can preserve refuelling demand from an existing plant. A policy target alone cannot secure that demand.",
+      "test": "Verify the regulator’s decision, the operator’s commitment to operate and its fuel requirements.",
+      "source": "World Nuclear Association · reactor status",
+      "url": "https://world-nuclear.org/information-library/facts-and-figures/world-nuclear-power-reactors-and-uranium-requireme"
+    },
+    {
+      "topic": "Electricity and data-centre demand",
+      "observation": "The IEA’s scenarios assign different regional generation mixes to additional data-centre load.",
+      "test": "Connect power contracts to an identifiable reactor, expected operating life and incremental orders.",
+      "source": "IEA · Energy supply for AI",
+      "url": "https://www.iea.org/reports/energy-and-ai/energy-supply-for-ai"
+    },
+    {
+      "topic": "Mine production and guidance",
+      "observation": "Cameco’s attributable mine output and uranium sold differed in the third quarter of 2026.",
+      "test": "Compare delivered pounds and attributable output with guidance at Cameco and Kazatomprom. Check purchases and any production shortfall.",
+      "source": "Cameco · Q3 2026",
+      "url": "https://www.cameco.com/invest/financial-information/quarterly-reports/2026/q3"
+    },
+    {
+      "topic": "New mines, restarts and permitting",
+      "observation": "Historical discovery-to-production intervals vary widely. An announced resource cannot yet meet a delivery commitment.",
+      "test": "Follow permits, financing, binding offtake, construction milestones and demonstrated ramp-up rates.",
+      "source": "IAEA · World Uranium, table 2.60",
+      "url": "https://www-pub.iaea.org/MTCD/publications/PDF/WOR_URA_web.pdf#page=157"
+    },
+    {
+      "topic": "Inventories and secondary supply",
+      "observation": "EU utilities’ aggregate stocks covered more than three reloads on the agency’s end-2025 measure.",
+      "test": "Check reported utility, supplier and commercial holdings, material form, availability and inventory releases.",
+      "source": "Euratom Supply Agency · Annual Report 2025",
+      "url": "https://euratom-supply.ec.europa.eu/document/download/f5fd9141-e7ae-4074-8c83-9a57f55446a7_en?filename=ESA_Annual_Report_2025.pdf&prefLang=de"
+    },
+    {
+      "topic": "Utility contracting",
+      "observation": "Cameco’s committed deliveries are weighted towards the early part of its five-year schedule.",
+      "test": "Track volumes, delivery years, uncovered utility requirements and realised prices when existing contracts roll over.",
+      "source": "EIA · forward contracted purchases",
+      "url": "https://www.eia.gov/uranium/marketing/table10.php"
+    },
+    {
+      "topic": "Spot and long-term prices",
+      "observation": "The term indicator firmed from December 2025 to November 2026. The spot path was less even.",
+      "test": "Compare the indicators with dated signed contracts and separate quoted prices from cash received.",
+      "source": "Cameco · uranium price indicators",
+      "url": "https://www.cameco.com/invest/markets/uranium-price"
+    },
+    {
+      "topic": "Conversion, enrichment and fabrication",
+      "observation": "Fuel-service bottlenecks can constrain deliveries with little change in available mine production.",
+      "test": "Monitor capacity additions, supplier qualification, utilisation and contract awards at each stage.",
+      "source": "IEA · The Path to a New Era for Nuclear Energy",
+      "url": "https://www.iea.org/reports/the-path-to-a-new-era-for-nuclear-energy/executive-summary"
+    },
+    {
+      "topic": "Geopolitics and transport",
+      "observation": "Restrictions on Russian low-enriched uranium concern a processed fuel product. Origin, processing and transport risks differ.",
+      "test": "Check import waivers, alternative routes, actual shipments, trade policy and supplier concentration.",
+      "source": "US Department of Energy · import waivers",
+      "url": "https://www.energy.gov/ne/russian-uranium-ban-waiver-guidance"
+    },
+    {
+      "topic": "Production costs and project finance",
+      "observation": "Rising cash costs, sustaining capital and financing requirements can absorb higher selling prices.",
+      "test": "Compare contracted margins and free cash flow with the capital needed to maintain or expand output; check dilution.",
+      "source": "Cameco · Q3 2026 management discussion",
+      "url": "https://www.sec.gov/Archives/edgar/data/1009001/000119312526439858/d106072dex992.htm"
+    },
+    {
+      "topic": "Producer valuation and equity sentiment",
+      "observation": "Cameco also owns 49% of Westinghouse. A mining multiple alone misses that exposure.",
+      "test": "Separate mining, fuel services and equity interests. Recalculate the realised price and production implied by the share valuation.",
+      "source": "Cameco · Q3 2026 financial statements",
+      "url": "https://www.sec.gov/Archives/edgar/data/1009001/000119312526439858/d106072dex993.htm"
+    },
+    {
+      "topic": "Chinese and Indian nuclear policy",
+      "observation": "Both countries have reactors in construction and additional planned capacity. Approvals, first concrete and commercial operation fall on different dates.",
+      "test": "Reconcile official construction and commissioning schedules with actual first fuel loads. Track delayed and cancelled units.",
+      "source": "WNA and IAEA PRIS · country comparisons",
+      "url": "https://world-nuclear.org/information-library/charts/reactors-under-construction-and-planned-by-country"
+    },
+    {
+      "topic": "Strategic procurement and supply disruptions",
+      "observation": "A utility may hold stock for security even if annual fuel consumption is unchanged.",
+      "test": "Check disclosed procurement contracts, stocks available for delivery, output interruptions and trade waivers. Avoid treating undisclosed strategic reserves as accessible supply.",
+      "source": "Euratom Supply Agency · annual report",
+      "url": "https://euratom-supply.ec.europa.eu/document/download/f5fd9141-e7ae-4074-8c83-9a57f55446a7_en?filename=ESA_Annual_Report_2025.pdf"
+    },
+    {
+      "topic": "Cameco cash flow and Westinghouse performance",
+      "observation": "Production, purchased supply and delivery timing affect Cameco’s cash conversion. Westinghouse contributes a separate earnings stream.",
+      "test": "Reconcile attributable production to deliveries and purchased volumes. Compare cash from operations with sustaining capital and cash distributions from Westinghouse. Revisit implied returns at the prevailing share price.",
+      "source": "Cameco · quarterly financial results",
+      "url": "https://www.cameco.com/invest/financial-information/quarterly-reports/2026/q3"
+    }
+  ]
+}

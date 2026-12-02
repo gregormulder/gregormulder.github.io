@@ -1,0 +1,47 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import {weeklyBulletins} from '../../../lib/bulletins';
+import {displayDate} from '../../../lib/content';
+import {levelText,changeText} from '../../../lib/market-format';
+import {href} from '../../../lib/urls';
+import '../../../styles/research.css';
+
+export function getStaticPaths() {
+  return weeklyBulletins.map(bulletin => ({params: {id: bulletin.id}, props: {bulletin}}));
+}
+interface Props { bulletin: (typeof weeklyBulletins)[number]; }
+const {bulletin} = Astro.props;
+---
+<Layout title={bulletin.title} description={bulletin.summary} article={{date:bulletin.publishedOn}}>
+  <main id="main-content" class="container research-wrap">
+    <header class="research-hero">
+      <p class="archive-path"><a href={href('/research/?category=weekly')}>Weekly archive</a> / Market bulletin</p>
+      <p class="eyebrow">Weekly market bulletin</p>
+      <h1>{bulletin.title}</h1>
+      <p class="intro">{bulletin.summary}</p>
+      <dl class="research-meta">
+        <div><dt>Issue date</dt><dd><time datetime={bulletin.date}>{displayDate(bulletin.date)}</time></dd></div>
+        <div><dt>Data through</dt><dd><time datetime={bulletin.cutoff}>{displayDate(bulletin.cutoff)}</time></dd></div>
+        <div><dt>Horizon</dt><dd>{bulletin.horizon}</dd></div>
+      </dl>
+    </header>
+    <div class="research-grid">
+      <nav class="article-index" aria-label="Bulletin contents"><h2>In this bulletin</h2><ul>
+        <li><a href="#interpretation">My interpretation</a></li><li><a href="#data-table">Market observations</a></li><li><a href="#references">Source notes</a></li>
+      </ul></nav>
+      <article class="article-prose" aria-label={bulletin.title}>
+        <h2 id="interpretation">My interpretation</h2><p>{bulletin.conclusion}</p>
+        <h2 id="data-table">Market observations</h2><p>{bulletin.note}</p>
+        <table tabindex="0"><caption>Closing observations for the week ended {displayDate(bulletin.cutoff)}</caption>
+          <thead><tr><th scope="col">Indicator</th><th scope="col">{displayDate(bulletin.periodStart)}</th><th scope="col">{displayDate(bulletin.cutoff)}</th><th scope="col">Change</th></tr></thead>
+          <tbody>{bulletin.metrics.map(m=><tr><th scope="row">{m.label}</th><td>{m.previousValue===undefined?'Unavailable':levelText({...m,value:m.previousValue})}</td><td>{levelText(m)}</td><td>{changeText(m)}</td></tr>)}</tbody>
+        </table>
+        <h2 id="references">Source notes</h2><ul>{bulletin.sources.map(s=><li><a href={s.url}>{s.label}</a></li>)}</ul>
+        <aside class="article-appendix article-disclosure"><h2>Disclosure</h2>
+          <p>These are my observations on the week’s published market data. This bulletin is educational market commentary. It does not constitute personalised investment advice. Investments involve risk.</p>
+          <a href={href('/methodology/')}>Research process and use of AI</a>
+        </aside>
+      </article>
+    </div>
+  </main>
+</Layout>

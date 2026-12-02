@@ -1,0 +1,136 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { displayDate, entries, entryUrl, snapshots, type Entry } from '../../lib/content';
+import UraniumExhibits from '../../components/UraniumExhibits.astro';
+import SupportingDocuments from '../../components/SupportingDocuments.astro';
+import {levelText,changeText} from '../../lib/market-format';
+import { weeklyReviewsFor } from '../../lib/weekly-long-term';
+import { singularNames } from '../../lib/research-schema';
+import { href } from '../../lib/urls';
+import '../../styles/research.css';
+
+export async function getStaticPaths() {
+  return (await entries()).filter(entry => entry.data.category !== 'project')
+    .map(entry => ({params: {slug: entry.id}, props: {entry}}));
+}
+
+interface Props {entry: Entry}
+const {entry} = Astro.props;
+const {data} = entry;
+const { Content, headings } = await render(entry);
+const snapshot = snapshots.find(snapshot => snapshot.entryId === entry.id);
+const all = await entries();
+const uraniumUpdates = all.filter(item => item.data.flagshipReview?.edition === entry.id);
+const weeklyReviews = weeklyReviewsFor(entry, all);
+const related = all.filter(item => data.related.includes(item.id));
+const series = all.filter(item => item.data.category === data.category);
+const editionIndex = series.findIndex(item => item.id === entry.id);
+const adjacent = ['weekly', 'long-term'].includes(data.category) ? {older:series[editionIndex + 1], newer:series[editionIndex - 1]} : {};
+const previous = data.thesis?.previous ? all.find(item => item.id === data.thesis?.previous) : undefined;
+const next = all.filter(item => item.data.thesis?.previous === entry.id);
+const sections = [...headings.filter(heading => heading.depth === 2).map(h => ({id:h.slug,text:h.text})),
+  ...(entry.id === 'uranium-supply-demand' ? [{id:'uranium-evidence',text:'Demand and price evidence'}, {id:'uranium-monitor',text:'Monitoring indicators'}] : []),
+  ...(uraniumUpdates.length ? [{id:'uranium-updates',text:'Dated weekly assessments'}] : []),
+  ...(weeklyReviews.length ? [{id:'long-term-review',text:'Weekly review of the long-term outlook'}] : []),
+  ...(snapshot ? [{id:'data-table',text:'Market data and sources'}] : []),
+  ...(data.thesis ? [{id:'thesis-review',text:'Thesis history'}] : []),
+  ...(data.sources.length ? [{id:'references',text:'Source notes'}] : []),
+  ...(data.corrections.length ? [{id:'record-of-corrections',text:'Corrections'}] : []),
+];
+---
+<Layout title={data.date ? data.title+' · '+displayDate(data.date) : data.title} description={data.summary} draft={data.status === 'draft'} article={{date:data.publishedOn, updated:data.updated}}>
+  <main class="container research-wrap" id="main-content">
+    <header class="research-hero">
+      <p class="archive-path"><a href={href('/research/')}>Research archive</a> / {singularNames[data.category]}</p>
+      <p class="eyebrow">{data.kicker ?? singularNames[data.category]}</p>
+      <h1>{data.title}</h1>
+      <p class="intro">{data.summary}</p>
+      <dl class="research-meta">
+        {data.ownerView && <div><dt>Investment view by</dt><dd>Gregor Mulder</dd></div>}
+        {data.publishedOn && <div><dt>First published</dt><dd><time datetime={data.publishedOn}>{displayDate(data.publishedOn)}</time></dd></div>}
+        {data.date && <div><dt>Issue date</dt><dd><time datetime={data.date}>{displayDate(data.date)}</time></dd></div>}
+        {data.cutoff && <div><dt>Data through</dt><dd><time datetime={data.cutoff}>{displayDate(data.cutoff)}</time></dd></div>}
+        {data.company && <div><dt>Company</dt><dd>{data.company.name} · {data.company.exchange} · {data.company.ticker}</dd></div>}
+        {data.horizon && <div><dt>Horizon</dt><dd>{data.horizon}</dd></div>}
+        {data.updated && <div><dt>Revised</dt><dd><time datetime={data.updated}>{displayDate(data.updated)}</time></dd></div>}
+      </dl>
+    </header>
+    <div class="research-grid">
+      <nav class="article-index" aria-label="Article contents">
+        <div class="desktop-contents"><h2>In this note</h2>
+          <ul>{sections.map(section => <li><a href={'#'+section.id}>{section.text}</a></li>)}</ul>
+        </div>
+        <details class="mobile-contents"><summary>In this note</summary>
+          <ul>{sections.map(section => <li><a href={'#'+section.id}>{section.text}</a></li>)}</ul>
+        </details>
+      </nav>
+      <article class="article-prose" aria-label={data.title}>
+        <Content />
+        {entry.id === 'uranium-supply-demand' && <UraniumExhibits />}
+        {uraniumUpdates.length > 0 && <section class="article-appendix" id="uranium-updates"><h2>Dated weekly assessments</h2>
+          {uraniumUpdates.map(week => <div><h3><a href={entryUrl(week)}>{displayDate(week.data.longTermReview?.asOf ?? week.data.date!)}</a> · {week.data.flagshipReview!.signal}</h3>
+            <p>{week.data.flagshipReview!.assessment}</p><p><strong>Next catalyst.</strong> {week.data.flagshipReview!.catalyst}</p><p><strong>What would change my view.</strong> {week.data.flagshipReview!.invalidation}</p>
+            <p><a href={week.data.flagshipReview!.source.url}>{week.data.flagshipReview!.source.label}</a></p></div>)}
+        </section>}
+        {data.flagshipReview && <p><a href={href('/research/'+data.flagshipReview.edition+'/#uranium-updates')}>Read my dated uranium assessment</a></p>}
+        {weeklyReviews.length > 0 && <section class="article-appendix" aria-labelledby="long-term-review">
+          <h2 id="long-term-review">Weekly review of the long-term outlook</h2>
+          {weeklyReviews.map(({ weekly, review, current, previous }) => <div>
+            <h3>{review.outcome === 'Baseline' ? 'Opening baseline' : 'Outlook ' + review.outcome.toLowerCase()} · <time datetime={review.asOf ?? weekly.data.date}>{displayDate(review.asOf ?? weekly.data.date!)}</time></h3>
+            <p>{review.rationale}</p>
+            <ul>
+              {weekly.id !== entry.id && <li>{weekly.data.status === 'draft' ? 'Draft weekly edition' : 'Weekly edition'} · <a href={entryUrl(weekly)}>{weekly.data.title}</a></li>}
+              {previous && previous.id !== current.id && previous.id !== entry.id && <li>Previous outlook · <a href={entryUrl(previous)}>{previous.data.title}</a></li>}
+              {current.id !== entry.id && <li>{review.outcome === 'Changed' ? 'Revised outlook' : 'Reviewed outlook'} · <a href={entryUrl(current)}>{current.data.title}</a></li>}
+            </ul>
+            <p>Evidence considered</p>
+            <ul>{review.sources.map(source => <li><a href={source.url}>{source.label}</a></li>)}</ul>
+          </div>)}
+        </section>}
+        {snapshot && <section class="article-appendix" aria-labelledby="data-table">
+          <h2 id="data-table">Market data and sources</h2>
+          <p>{snapshot.note}</p>
+          <table tabindex="0"><caption>Weekly observations, {displayDate(snapshot.periodStart)} to {displayDate(snapshot.date)}</caption>
+            <thead><tr><th scope="col">Indicator</th><th scope="col">Latest observation</th><th scope="col">Weekly change</th><th scope="col">Source</th></tr></thead>
+            <tbody>{snapshot.metrics.map(m => <tr><th scope="row">{m.label}</th>
+              <td>{levelText(m)}</td>
+              <td>{changeText(m)}</td>
+              <td><a href={m.sourceUrl}>{m.sourceLabel}</a>{m.verification === 'supplied' ? ' · Supplied, verification pending' : ''}</td>
+            </tr>)}</tbody>
+          </table>
+        </section>}
+        {data.thesis && <section class="article-appendix" aria-labelledby="thesis-review">
+          <h2 id="thesis-review">Thesis history</h2>
+          <p><strong>{data.thesis.status}</strong> · Reviewed <time datetime={data.thesis.reviewDate}>{displayDate(data.thesis.reviewDate)}</time></p>
+          <p>First recorded <time datetime={data.thesis.originalDate}>{displayDate(data.thesis.originalDate)}</time>. {data.thesis.changes}</p>
+          {previous && <p><a href={entryUrl(previous)}>Previous assessment · {displayDate(previous.data.thesis!.reviewDate)}</a></p>}
+          {next.map(item => <p><a href={entryUrl(item)}>Subsequent assessment · {displayDate(item.data.thesis!.reviewDate)}</a></p>)}
+          <a href={href('/research/theses/')}>View all thesis assessments</a>
+        </section>}
+        {data.sources.length > 0 && <section class="article-appendix" aria-labelledby="references">
+          <h2 id="references">Source notes</h2>
+          <ul>{data.sources.map(source => <li><a href={source.url}>{source.label}</a></li>)}</ul>
+          {data.commentary && <p>{data.commentary.url && data.commentary.author && data.commentary.title && data.commentary.date ?
+            <>Original commentary by {data.commentary.author}, {displayDate(data.commentary.date)}. <a href={data.commentary.url}>{data.commentary.title}</a></> :
+            'Attribution for the original video commentary is pending owner review.'}</p>}
+        </section>}
+        {data.corrections.length > 0 && <section class="article-appendix"><h2 id="record-of-corrections">Corrections</h2>
+          {data.corrections.map(c => <p><time datetime={c.date}>{displayDate(c.date)}</time> · {c.description}</p>)}
+        </section>}
+        <SupportingDocuments entryId={entry.id} />
+        {related.length > 0 && <section class="article-appendix"><h2>Related work</h2><ul>{related.map(item => <li><a href={entryUrl(item)}>{item.data.title}</a></li>)}</ul></section>}
+        <aside class="article-appendix article-disclosure" aria-label="Research disclosure">
+          <h2>Disclosure</h2>
+          {data.disclosure && <p>{data.disclosure}</p>}
+          <p>This website presents personal research and educational market commentary. It does not constitute personalised investment advice or an invitation to transact in financial instruments. Views are subject to change as new information becomes available. Investments involve risk, and past or simulated performance is not indicative of future results.</p>
+        </aside>
+        {(adjacent.older || adjacent.newer) && <nav class="article-appendix" aria-label="Editions in this series"><h2>In this series</h2>
+          {adjacent.older && <p>Previous edition · <a href={entryUrl(adjacent.older)}>{adjacent.older.data.title}</a></p>}
+          {adjacent.newer && <p>Next edition · <a href={entryUrl(adjacent.newer)}>{adjacent.newer.data.title}</a></p>}
+        </nav>}
+        <nav class="research-hub" aria-label="Related research"><a href={href(`/research/?category=${data.category}`)}>Browse this series</a>{data.category === 'long-term' && <a href={href('/research/theses/')}>Structural thesis tracker</a>}{data.category === 'weekly' && <a href={href('/research/forecasts/')}>Forecast record</a>}<a href={href('/methodology/')}>Research methodology</a></nav>
+      </article>
+    </div>
+  </main>
+</Layout>

@@ -1,0 +1,98 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { principles, stages } from '../../data/methodology';
+import { href } from '../../lib/urls';
+
+const title = 'My Research Process';
+---
+
+<Layout title={title} description="A research framework for moving from a macroeconomic question to a company thesis, valuation, catalyst and a dated review.">
+  <main id="main-content" class="container method">
+    <header class="intro">
+      <p class="eyebrow">Methodology</p>
+      <h1>{title}</h1>
+      <p class="lede">I start with a change in the economy and follow it through an industry to the companies that earn or spend the money. Before acting, I want to know what the price assumes and what would make me change my mind.</p>
+    </header>
+
+    <section id="process" class="method-section" aria-labelledby="process-heading">
+      <div class="section-intro">
+        <p class="eyebrow">Investment decisions</p>
+        <h2 id="process-heading">From an observation to a thesis</h2>
+        <p>A weekly move can suggest a question. Working through these stages helps decide whether it merits capital.</p>
+      </div>
+      <ol class="stages">
+        {stages.map((stage) => <li><h3>{stage.title}</h3><p>{stage.description}</p></li>)}
+      </ol>
+    </section>
+
+    <section id="principles" class="method-section" aria-labelledby="principles-heading">
+      <div class="section-intro"><p class="eyebrow">Investment judgement</p><h2 id="principles-heading">How I work through a decision</h2>
+        <p>These are questions I am learning to ask consistently. Some grew out of mistakes or limitations I saw in my own projects.</p></div>
+      <div class="principles">{principles.map(principle => <details><summary>{principle.title}</summary><p>{principle.explanation}</p></details>)}</div>
+    </section>
+
+    <section id="uranium-example" class="method-section" aria-labelledby="uranium-example-title">
+      <div class="section-intro"><p class="eyebrow">Applied research</p><h2 id="uranium-example-title">From reactor construction to a share price</h2></div>
+      <div><p>With uranium, I start with the gap between a utility’s fuel schedule and the time it takes a mine to deliver. I then look at who has production, who has promised deliveries and how much of that opportunity shareholders are already paying for.</p>
+        <p>A higher uranium price can still leave a producer with disappointing cash flow. A delayed expansion, for example, might leave the company buying material to meet its contracts. That second step matters when I decide how much capital to commit.</p>
+        <p><a href={href('/research/uranium-supply-demand/')}>Read my uranium thesis</a></p></div>
+    </section>
+
+    <section id="standards" class="method-section" aria-labelledby="standards-heading">
+      <div class="section-intro">
+        <p class="eyebrow">Editorial standards</p>
+        <h2 id="standards-heading">A record a reader can revisit</h2>
+      </div>
+      <div class="standards">
+        <h3>Evidence and judgement</h3>
+        <p>Each edition records its data cutoff and links to the sources behind material observations. A reader should be able to identify assumptions, alternative explanations and conditions that would invalidate a view. Prices, total returns, yields and spread changes each need their own units and observation dates.</p>
+        <h3>Forecasts and corrections</h3>
+        <p>A forecast begins with a horizon and an observable test. A later review cites the original note, including when the thesis failed or the evidence is inconclusive. Factual corrections carry a date and explanation. <a href={href('/research/')}>Browse the archive</a>.</p>
+        <h3>Positions and performance</h3>
+        <p>A company note should disclose any relevant position or other interest. Simulations carry a simulation label. Publishing an investment result requires supporting records, dates, costs and an appropriate comparator. A selected trade cannot establish portfolio performance.</p>
+        <h3>Whose views appear here?</h3>
+        <p>The weekly and long-term investment interpretations are mine. I read external market commentary alongside filings, economic releases and market data. Where a framework or argument draws on another commentator, I identify the source. I sometimes use AI tools to organise research, check calculations or edit the presentation. I review the final interpretation myself.</p>
+        <details>
+          <summary>Editorial references</summary>
+          <ul>
+            <li><a href="https://www.cfainstitute.org/standards/professionals/code-ethics-standards/standards-of-practice-v-a">CFA Institute · Diligence and Reasonable Basis</a></li>
+            <li><a href="https://www.cfainstitute.org/standards/professionals/code-ethics-standards/standards-of-practice-v-b">CFA Institute · Communication with Clients and Prospective Clients</a></li>
+            <li><a href="https://www.cfainstitute.org/standards/professionals/code-ethics-standards/standards-of-practice-iii-d">CFA Institute · Performance Presentation</a></li>
+            <li><a href="https://www.fca.org.uk/firms/financial-promotions-adverts/what-content-creators-need-know-posting">FCA · Financial promotions and content creators</a></li>
+          </ul>
+        </details>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+
+
+<style>
+  .method { padding-block: clamp(2.75rem, 6vw, 6.5rem) 1rem; color: var(--ink); }
+  .method h1, .method h2, .method h3 { margin: 0; font-family: var(--serif, Georgia, serif); font-weight: 400; text-wrap: balance; }
+  .intro { max-width: 56rem; margin-bottom: clamp(2.5rem, 5vw, 5rem); }
+  .intro h1 { font-size: clamp(2.65rem, 5vw, 4.8rem); line-height: 1.06; letter-spacing: -.045em; margin: .9rem 0 1rem; }
+  .lede { max-width: 48rem; font-size: clamp(1.15rem, 1.8vw, 1.45rem); line-height: 1.58; color: var(--muted); }
+  .method-section { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.5fr); border-top: 1px solid var(--line); padding-block: clamp(2.5rem, 5vw, 4.8rem); gap: clamp(2rem, 7vw, 7rem); }
+  .method-section h2 { font-size: clamp(1.85rem, 3vw, 2.8rem); line-height: 1.12; letter-spacing: -.035em; margin: .8rem 0 1rem; }
+  .method-section h3 { font-size: 1.5rem; line-height: 1.25; }
+  .method p { margin-top: .5rem; margin-bottom: 0; }
+  .method-section p { line-height: 1.65; }
+  .section-intro > p:last-child, .stages p, .standards p { color: var(--muted); }
+  .principles details { border-bottom:1px solid var(--line); padding:.95rem 0; }
+  .principles summary { cursor:pointer; font-size:1.15rem; font-weight:600; }
+  .principles details p { margin:.7rem 0 .2rem; color:var(--muted); }
+  .stages { list-style: decimal-leading-zero; margin: 0; padding-left: 2.3rem; }
+  .stages li { padding: 1.2rem 0 1.2rem .6rem; border-bottom: 1px solid var(--line); }
+  .stages li:first-child { padding-top: .2rem; }
+  .stages li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .stages li::marker { font: 500 .8rem/1.4 var(--mono, monospace); color: var(--muted); }
+  .standards h3:not(:first-child) { margin-top: 1.7rem; }
+  .standards details { border-block: 1px solid var(--line); padding-block: .9rem; margin-top: 2rem; }
+  .standards summary { cursor: pointer; font-weight: 600; }
+  .standards li { padding: .25rem 0; }
+  @media (max-width: 48rem) {
+    .method-section { grid-template-columns: minmax(0,1fr); gap: 1.5rem; }
+  }
+</style>

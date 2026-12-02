@@ -1,0 +1,21 @@
+---
+interface Props { name: 'book'|'layers'|'archive'|'mail'|'calendar'|'clock'|'chart'|'menu'|'close'|'file'|'check'|'bars'|'compass'|'globe'|'arrow'|'external'; size?:number }
+const { name, size=18 }=Astro.props;
+const shapes = {
+  book:'M3 4.5c3.5-1 6.5-.4 9 1.5 2.5-1.9 5.5-2.5 9-1.5v14c-3.4-1-6.5-.4-9 1.5-2.5-1.9-5.6-2.5-9-1.5z M12 6v14',
+  layers:'m3 8 9-5 9 5-9 5z M3 12l9 5 9-5 M3 16l9 5 9-5',
+  archive:'M3 4h18v5H3z M5 9v11h14V9 M9 13h6',
+  arrow:'M4 12h15m-6-6 6 6-6 6',
+  external:'M6 18 18 6 M7 6h11v11',
+  mail:'M3 5h18v14H3z M3 6l9 7 9-7',
+  calendar:'M4 5h16v15H4z M8 3v4 M16 3v4 M4 10h16',
+  clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 6v6l4 2',
+  chart:'M3 3v17h18 M6 15l4-5 4 2 6-7',
+  menu:'M3 6h18 M3 12h18 M3 18h18',close:'M5 5l14 14 M19 5 5 19',
+  file:'M5 3h9l5 5v13H5z M14 3v5h5 M8 12h8 M8 16h6',
+  check:'m4 12 5 5L20 6',bars:'M4 19h16 M6 15v-4 M12 15V5 M18 15V8',
+  compass:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M15.5 8.5l-2 5-5 2 2-5z',
+  globe:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M3 12h18 M12 3c-5 5-5 13 0 18 5-5 5-13 0-18'
+};
+---
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={shapes[name]}/></svg>

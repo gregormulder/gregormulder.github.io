@@ -1,0 +1,75 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PhotoFigure from '../../components/PhotoFigure.astro';
+import { href } from '../../lib/urls';
+import { photosFor, profile, profileNeedsReview, profileStory } from '../../lib/profile';
+import { entries, entryUrl } from '../../lib/content';
+
+const visibleProjects = (await entries()).filter(entry => entry.data.category === 'project');
+const chapters = profileStory.map(section => {
+  const related = visibleProjects.find(project => project.id === section.relatedProject?.id);
+  return {
+    ...section,
+    photos: section.placement ? photosFor(section.placement) : [],
+    projectHref: related ? entryUrl(related) : null,
+  };
+});
+const photoPlanning = import.meta.env.DEV;
+---
+<Layout title="About Gregor Mulder" description="How childhood questions about share prices, studying independently in North Macedonia and exploring engineering in Hong Kong led Gregor Mulder to study finance in London." draft={profileNeedsReview}>
+  <main id="main-content" class="container about-page">
+    {photoPlanning && <span id="photo-layout" aria-hidden="true"></span>}
+    <header class:list={['profile-lead', { illustrated: profile.portrait }]}>
+      <div>
+        <p class="eyebrow">About</p>
+        <h1>Gregor Mulder</h1>
+        <p class="standfirst">{profile.aboutSummary}</p>
+      </div>
+      {photoPlanning && !profile.portrait && <div class="photo-guide">Portrait placement</div>}
+      {profile.portrait && <div class="portrait-picture"><PhotoFigure photo={profile.portrait} variant="portrait" /></div>}
+    </header>
+    {chapters.length > 0 && <div class="story">
+      <nav aria-label="On this page" class="contents">
+        <p class="eyebrow">On this page</p>
+        <ul>{profileStory.map(section => <li><a href={`#${section.id}`}>{section.title}</a></li>)}</ul>
+      </nav>
+      <div class="chapters">
+        {chapters.map(section => <section id={section.id}>
+          <h2>{section.title}</h2>
+          {section.paragraphs.map(paragraph => <p>{paragraph}</p>)}
+          {section.projectHref && <a class="project-reference" href={section.projectHref}>{section.relatedProject?.label}</a>}
+          {photoPlanning && section.placement && !section.photos.length && <div class="photo-guide">Photograph placement · {section.placement}</div>}
+          {section.photos.map(photo => <PhotoFigure photo={photo} />)}
+        </section>)}
+      </div>
+    </div>}
+    <nav class="further" aria-label="Further reading">
+      <a href={href('/methodology/')}>My research process</a><a href={href('/research/')}>Research archive</a><a href={href('/contact/')}>Contact</a>
+    </nav>
+  </main>
+</Layout>
+<style>
+  .about-page { padding-block: clamp(3rem, 6vw, 5.5rem) 5rem; }
+  .profile-lead { padding-bottom: clamp(2.5rem, 5vw, 4rem); border-bottom: 1px solid var(--line); }
+  .photo-guide { display: none; }
+  .about-page:has(#photo-layout:target) .photo-guide { display: grid; place-items: center; min-height: 10rem; aspect-ratio: 3 / 2; border: 1px dashed var(--line); color: var(--muted); font-size: .875rem; }
+  .about-page:has(#photo-layout:target) .profile-lead, .illustrated { display: grid; grid-template-columns: 1.6fr 1fr; align-items: end; gap: 3rem; }
+  h1,h2,.standfirst { font-family: var(--serif, Georgia, serif); font-weight: 400; }
+  h1 { margin: .9rem 0 1.35rem; font-size: clamp(3.1rem, 7vw, 6.2rem); letter-spacing: -.055em; line-height: 1.02; }
+  .standfirst { font-size: clamp(1.35rem, 3vw, 2rem); line-height: 1.42; max-width: 36ch; color: var(--ink); margin: 0; }
+  .story { display: grid; grid-template-columns: minmax(12rem, .76fr) minmax(0, 1.9fr); gap: clamp(2rem, 7vw, 7rem); padding-top: 2.5rem; }
+  .contents { align-self: start; position: sticky; top: 1.5rem; }
+  .contents ul { list-style: none; padding: 0; margin: 1rem 0 0; }
+  .contents li { margin: .65rem 0; }
+  .contents a { text-decoration: none; font-size: .9375rem; color: var(--muted); line-height: 1.4; }
+  .contents a:hover { text-decoration: underline; color: var(--ink); }
+  .chapters { max-width: 43rem; }
+  .chapters section { padding-block: .1rem 2.6rem; scroll-margin-top: 1.5rem; }
+  h2 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 1.12; letter-spacing: -.025em; margin: 0 0 .85rem; }
+  .chapters p { line-height: 1.75; margin: 0 0 1rem; }
+  .project-reference { display: inline-block; margin: .1rem 0 .55rem; font-weight: 500; color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: .28em; }
+  .portrait-picture { max-width: 23rem; padding: .7rem; background: #eee9dd; border: 1px solid #d9d2c4; border-radius: .7rem 1.8rem .7rem .7rem; }
+  .further { display: flex; flex-wrap: wrap; gap: 1rem 2rem; border-top: 1px solid var(--line); padding-top: 1.5rem; }
+  .further a { text-underline-offset: .28em; }
+  @media (max-width: 48rem) { .story,.illustrated,.about-page:has(#photo-layout:target) .profile-lead { grid-template-columns: 1fr; gap: 2rem; } .contents { position: static; } .contents ul { display: flex; flex-wrap: wrap; gap: .25rem 1.2rem; } .contents li { margin: .25rem 0; } }
+</style>

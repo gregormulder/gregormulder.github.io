@@ -1,0 +1,138 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import ProjectArt from '../../components/ProjectArt.astro';
+import ProjectCredit from '../../components/ProjectCredit.astro';
+import PhotoFigure from '../../components/PhotoFigure.astro';
+import IllustratedPassage from '../../components/IllustratedPassage.astro';
+import SupportingDocuments from '../../components/SupportingDocuments.astro';
+import { entries, type Entry, displayDate } from '../../lib/content';
+import { projectPhotos } from '../../lib/profile';
+import { href } from '../../lib/urls';
+
+export async function getStaticPaths() {
+  return (await entries()).filter(item => item.data.category === 'project')
+    .map(entry => ({params: {slug: entry.id}, props: {entry}}));
+}
+
+interface Props { entry: Entry; }
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content, headings } = await render(entry);
+const inThisStudy = headings.filter(heading => heading.depth === 2);
+const photos = projectPhotos(entry.id, data.photoPlacement);
+const inlinePhoto = photos.find(photo => photo.articlePlacement === 'inline');
+const [leadPhoto, ...storyPhotos] = photos.filter(photo => photo !== inlinePhoto);
+
+---
+<Layout title={data.title} description={data.summary} draft={data.status === 'draft'} article={{date: data.date, updated: data.updated}}>
+  <main id="main-content">
+  <article class="container case-study">
+    <header class="case-header">
+      <nav aria-label="Breadcrumb"><a href={href('/projects/')}>Projects</a><span aria-hidden="true"> / </span><span>Case study</span></nav>
+      <div class="case-heading">
+        <div class="case-intro">
+          <p class="eyebrow">{data.subject}</p>
+          <h1>{data.title}</h1>
+          <p class="case-deck">{data.summary}</p>
+          <p class="case-period">{data.period}</p>
+          {data.date && <p class="case-date">{data.status === 'draft' ? 'Draft dated' : 'Published'} <time datetime={data.date}>{displayDate(data.date)}</time>{data.updated && <> · Revised <time datetime={data.updated}>{displayDate(data.updated)}</time></>}</p>}
+        </div>
+        {leadPhoto
+          ? <PhotoFigure photo={leadPhoto} variant="lead"/>
+          : <div class="case-art"><ProjectArt slug={entry.id}/><ProjectCredit slug={entry.id}/></div>}
+      </div>
+    </header>
+    <div class="case-grid">
+      {inThisStudy.length > 0 && <details class="case-contents" data-case-contents open>
+        <summary>In this case study</summary>
+        <nav aria-label="In this case study">
+          <ul role="list">
+            {inThisStudy.map(heading => <li><a href={'#' + heading.slug}>{heading.text}</a></li>)}
+            {data.sources.length > 0 && <li><a href="#case-sources">Sources</a></li>}
+          </ul>
+        </nav>
+      </details>}
+      <div class="case-prose">
+        {inlinePhoto ? <IllustratedPassage photo={inlinePhoto}><Content /></IllustratedPassage> : <Content />}
+        {storyPhotos.map(photo => <PhotoFigure photo={photo}/>)}
+        {data.sources.length > 0 && <section aria-labelledby="case-sources">
+          <h2 id="case-sources">Sources</h2>
+          <ul>{data.sources.map(source => <li><a href={source.url}>{source.label}</a></li>)}</ul>
+        </section>}
+        {entry.id === 'ubs-credit-suisse' && <aside class="context-photo" aria-label="Contextual photograph">
+          <a href="https://commons.wikimedia.org/wiki/File:Credit_Suisse_and_UBS_buildings_at_Paradeplatz,_Z%C3%BCrich,_Switzerland_(Ank_Kumar,_Infosys_Limited).jpg">View the Credit Suisse and UBS buildings at Paradeplatz, Zürich</a>
+          <p>Ank Kumar’s photograph of the square, taken on 19 May 2019. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+        </aside>}
+        <SupportingDocuments entryId={entry.id} />
+        <a class="back-link" href={href('/projects/')}>Browse all projects</a>
+      </div>
+    </div>
+  </article>
+  </main>
+</Layout>
+<script>
+  const studyContents = document.querySelector<HTMLDetailsElement>('[data-case-contents]');
+  if (studyContents) {
+    const wide = matchMedia('(min-width: 52rem)');
+    studyContents.open = wide.matches;
+    wide.addEventListener('change', event => { studyContents.open = event.matches; });
+  }
+</script>
+<style>
+  .case-study { padding-block: clamp(1.5rem, 3.3vw, 2.75rem) clamp(4rem, 8vw, 7rem); }
+  .case-header { border-bottom: 1px solid var(--line); padding-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .case-header nav { display: flex; gap: .55rem; align-items: center; color: var(--muted); font-size: .87rem; margin-bottom: clamp(1.75rem, 3.4vw, 3rem); }
+  .case-header nav a, .case-prose :global(a) { text-underline-offset: .2em; }
+  .case-heading:has(img) { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 5vw, 5rem); }
+  .case-art:not(:has(img)) { display: none; }
+  .case-art :global(img) { border-radius: .5rem clamp(1.2rem, 2.5vw, 2.4rem) .5rem .5rem; }
+  .case-art :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 1.94; object-fit: cover; }
+  .case-header h1, .case-prose :global(h2), .case-prose :global(h3) { color: var(--ink); font-family: var(--serif); font-weight: 400; letter-spacing: -.03em; }
+  .case-header h1 { margin: .6rem 0 1rem; max-width: 22ch; line-height: 1.06; font-size: clamp(2.5rem, 4.5vw, 4.5rem); }
+  .case-deck { margin: 0; color: var(--muted); max-width: 59ch; font-size: clamp(1.06rem, 1.55vw, 1.25rem); line-height: 1.55; }
+  .case-period, .case-date { margin: 1.1rem 0 0; color: var(--muted); font: .83rem/1.5 var(--mono); }
+  .case-date { margin-top: .3rem; }
+  .case-grid { display: grid; grid-template-columns: minmax(11rem, 18rem) minmax(0, 43rem); gap: clamp(2rem, 6vw, 6rem); margin-top: clamp(2rem, 4.4vw, 3.85rem); align-items: start; }
+  .case-prose { min-width: 0; grid-column: 2; }
+  .case-contents { position: sticky; top: 1.5rem; font-size: .94rem; border-left: 2px solid var(--gold); padding-left: clamp(1rem, 1.7vw, 1.5rem); }
+  .case-contents summary { color: var(--ink); cursor: pointer; font-weight: 600; line-height: 1.5; }
+  .case-contents summary::marker { color: var(--accent); }
+  .case-contents ul { margin: .65rem 0 0; padding: 0; list-style: none; }
+  .case-contents a { display: block; color: var(--muted); line-height: 1.4; text-decoration: none; padding: .45rem 0; }
+  .case-contents a:hover, .case-contents a:focus-visible { color: var(--ink); text-decoration: underline; }
+  .case-prose :global(h2), .case-prose :global(h3) { line-height: 1.16; margin: 2.45rem 0 .8rem; scroll-margin-top: 1.5rem; }
+  .case-prose :global(h2) { font-size: clamp(1.65rem, 2.6vw, 2.2rem); }
+  .case-prose :global(h3) { font-size: 1.45rem; }
+  .case-prose > :global(h2:first-child) { margin-top: 0; }
+  .case-prose :global(p), .case-prose :global(li) { font-size: 1.04rem; line-height: 1.75; overflow-wrap: anywhere; }
+  .case-prose :global(p) { margin: .75rem 0 1.15rem; }
+  .case-prose :global(blockquote) { margin: 1.75rem 0; padding-left: 1.25rem; border-left: 2px solid var(--accent); }
+  .case-prose :global(blockquote p) { font: italic 1.3rem/1.5 var(--serif); }
+  .case-prose :global(table) { width: 100%; border-spacing: 0; margin: 1.6rem 0; font-size: .96rem; line-height: 1.55; border: 1px solid var(--line); border-radius: .6rem; overflow: hidden; }
+  .case-prose :global(td), .case-prose :global(th) { padding: .72rem .85rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  .case-prose :global(th) { background: #eaeae1; }
+  .case-prose :global(td) { border-top: 1px solid var(--line); }
+  .case-prose :global(td:first-child) { font-weight: 600; }
+  .context-photo { margin: 1.6rem 0; padding: 1rem 1.2rem; border-left: 2px solid var(--gold); background: #f0f0e9; }
+  .context-photo p { margin: .35rem 0 0; font-size: .88rem; color: var(--muted); }
+  .back-link { display: inline-block; border-top: 1px solid var(--line); padding-top: .85rem; margin-top: 1.25rem; font-weight: 600; }
+  @media (max-width: 51.99rem) {
+    .case-heading:has(img) { grid-template-columns: minmax(0, 1.3fr) minmax(0, .8fr); gap: 1.5rem; }
+    .case-grid { grid-template-columns: 1fr; gap: 1.75rem; }
+    .case-prose { grid-column: auto; width: min(100%, 44rem); }
+    .case-contents { position: static; border: 1px solid var(--line); border-radius: .6rem; padding: .75rem 1rem; }
+    .case-contents ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .15rem 1rem; }
+  }
+  @media (max-width: 37rem) {
+    .case-heading:has(img) { grid-template-columns: 1fr; }
+    .case-art :global(img) { aspect-ratio: 32 / 13; }
+    .case-prose :global(td), .case-prose :global(th) { padding: .6rem; }
+  }
+  .case-prose :global(.screening-method) { margin:1.6rem 0; padding:1.3rem; border:1px solid var(--line); border-radius:.6rem; background:var(--paper); }
+  .case-prose :global(.screening-method figcaption) { line-height:1.5; }
+  .case-prose :global(.screening-method ol) { margin:1.1rem 0 0; padding-inline-start:1.6rem; }
+  .case-prose :global(.screening-method li) { padding:0 0 .9rem .3rem; }
+  .case-prose :global(.screening-method li:last-child) { padding-bottom:0; }
+  .case-prose :global(.screening-method li span) { display:block; font-size:.95rem; }
+</style>

@@ -1,0 +1,60 @@
+.research-wrap { padding-block: clamp(2.7rem, 6vw, 5.5rem); }
+.research-hero { padding-bottom: clamp(1.8rem, 4vw, 3rem); border-bottom: 1px solid var(--line); }
+.research-hero h1 { font: 500 clamp(2.65rem, 6vw, 5.1rem)/1.02 'Baskervville', Georgia, 'Times New Roman', serif; letter-spacing: -.045em; max-width: 19ch; margin: .9rem 0 1.2rem; }
+.research-hero .intro { font-size: clamp(1.05rem, 2vw, 1.25rem); line-height: 1.6; color: var(--muted); max-width: 64ch; margin: 0; }
+.archive-path { font-size: .86rem; font-weight: 650; color: var(--muted); margin: 0 0 1.9rem; }
+.archive-path a, .reference-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .23em; }
+.research-meta { display:flex; flex-wrap:wrap; gap:.55rem 1.8rem; margin:1.6rem 0 0; padding:0; font-size:.87rem; }
+.research-meta div { display:flex; flex-wrap:wrap; align-items:baseline; gap:.4rem; }
+.research-meta dt { color:var(--muted); }
+.research-meta dd { margin:0; font-weight:600; }
+.research-grid { display:grid; grid-template-columns: minmax(11rem,.8fr) minmax(0,2.5fr); gap:clamp(2rem,6vw,6rem); max-width:72rem; margin-top:3rem; }
+.article-index { align-self:start; border-top:2px solid var(--accent); padding-top:.9rem; }
+.article-index h2,.article-index summary { font-weight:600; font-size:.9rem; line-height:1.4; letter-spacing:.01em; margin:0 0 .7rem; }
+.mobile-contents { display:none; }
+.article-index ul { list-style:none; padding:0; margin:0; }
+.article-index li + li { border-top:1px solid var(--line); }
+.article-index a { display:block; padding:.6rem 0; font-size:.88rem; line-height:1.35; text-decoration:none; color:var(--muted); }
+.article-index a:hover { color:var(--ink); text-decoration:underline; }
+.article-prose { max-width:49rem; min-width:0; line-height:1.74; }
+.article-prose h2,.research-subtitle { font:500 clamp(1.7rem,3.7vw,2.55rem)/1.15 'Baskervville',Georgia,'Times New Roman',serif; letter-spacing:-.028em; margin:2.5rem 0 .8rem; }
+.article-prose > h2:first-child { margin-top:0; }
+.article-prose h3 { font-size:1.15rem; line-height:1.35; margin:1.7rem 0 .3rem; }
+.article-prose p,.article-prose ul,.article-prose ol { margin:.65rem 0 1.15rem; }
+.article-prose a,.entry-row h2 a:hover,.research-hub a { text-decoration:underline; text-underline-offset:.2em; overflow-wrap:anywhere; }
+.article-prose ul,.article-prose ol { padding-inline-start:1.45rem; }
+.article-prose li + li { margin-top:.45rem; }
+.article-prose blockquote { margin:1.4rem 0; padding:.2rem 1.2rem; border-left:3px solid var(--accent); font-family:Georgia,serif; }
+.article-prose table { display:block; max-width:100%; overflow-x:auto; width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:.94rem; }
+.article-prose td,.article-prose th { text-align:left; vertical-align:top; min-width:5rem; padding:.6rem .75rem; border-bottom:1px solid var(--line); }
+.article-prose th { background:color-mix(in srgb,var(--line) 30%,transparent); }
+.article-prose td:first-child,.article-prose th:first-child { padding-left:.35rem; }
+.article-appendix { border-top:1px solid var(--line); margin-top:2.2rem; }
+.article-appendix h2 { margin-top:1.6rem; }
+.article-disclosure { color:var(--muted); font-size:.88rem; }
+.research-hub { display:flex; flex-wrap:wrap; gap:.6rem 1.8rem; padding:1.3rem 0; color:var(--ink); font-size:.94rem; }
+.entry-row { border-top:1px solid var(--line); display:grid; grid-template-columns:minmax(8rem,.62fr) minmax(0,2.6fr); gap:2rem; padding:1.65rem 0; align-items:baseline; }
+.entry-kind { color:var(--muted); margin:0; font-size:.9rem; }
+.entry-kind time { display:block; font-variant-numeric:tabular-nums; font-size:.82rem; margin-top:.4rem; }
+.entry-row h2,.record-card h2 { font:500 clamp(1.45rem,2.5vw,2rem)/1.16 'Baskervville',Georgia,'Times New Roman',serif; letter-spacing:-.025em; margin:0 0 .5rem; }
+.entry-row h2 a,.record-card h2 a { text-decoration:none; color:var(--ink); }
+.entry-row p:not(.entry-kind),.record-card > p { margin:.4rem 0; color:var(--muted); max-width:74ch; line-height:1.6; }
+.record-card { padding:1.6rem 0 2rem; border-bottom:1px solid var(--line); max-width:56rem; }
+.record-card .eyebrow { margin:.3rem 0 .8rem; }
+.record-card dl { display:grid; grid-template-columns: minmax(9rem,.7fr) minmax(0,2fr); gap:.65rem 1.3rem; max-width:52rem; margin:1rem 0; }
+.record-card dt { font-size:.89rem; font-weight:650; }
+.record-card dd { margin:0; line-height:1.55; }
+.prose-empty { padding-block:2rem; max-width:54ch; line-height:1.65; }
+@media (max-width:47rem) {
+  .research-grid { grid-template-columns:minmax(0,1fr); gap:1.7rem; margin-top:1.8rem; }
+  .desktop-contents { display:none; }
+  .mobile-contents { display:block; }
+  .mobile-contents summary { min-height:2rem; cursor:pointer; }
+  .article-index ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 1.2rem; }
+  .article-index li { border-top:1px solid var(--line); }
+  .entry-row { gap:.5rem; grid-template-columns:1fr; padding:1.25rem 0; }
+  .entry-kind time { display:inline; margin-left:.75rem; }
+  .record-card dl { grid-template-columns:1fr; gap:.25rem; }
+  .record-card dd { margin-bottom:.6rem; }
+}
+[hidden] { display:none !important; }

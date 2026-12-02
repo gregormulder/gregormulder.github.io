@@ -1,0 +1,12 @@
+---
+import PhotoFigure from './PhotoFigure.astro';
+import type { ComponentProps } from 'astro/types';
+
+interface Props { photo: ComponentProps<typeof PhotoFigure>['photo']; }
+const passage = await Astro.slots.render('default');
+const parts = passage.split(/<div data-case-photo(?:="")?><\/div>/);
+if (parts.length !== 2) throw new Error('Place one data-case-photo marker in a case study with an inline photograph.');
+---
+<Fragment set:html={parts[0]} />
+<PhotoFigure photo={Astro.props.photo} />
+<Fragment set:html={parts[1]} />

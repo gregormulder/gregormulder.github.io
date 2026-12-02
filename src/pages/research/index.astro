@@ -1,0 +1,111 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { entries, entryUrl, displayDate, evaluations } from '../../lib/content';
+import {weeklyBulletins,bulletinUrl} from '../../lib/bulletins';
+import { categories, categoryNames, singularNames } from '../../lib/research-schema';
+import { href } from '../../lib/urls';
+import '../../styles/research.css';
+
+const all = await entries();
+const records = [
+  ...all.map(entry => ({title:entry.data.title, category:entry.data.category,
+    summary:entry.data.summary, date:entry.data.date, updated:entry.data.updated, period:entry.data.period,
+    href:entryUrl(entry), status:entry.data.status, subject:entry.data.subject ?? ''})),
+  ...weeklyBulletins.map(bulletin => ({title:bulletin.title, category:'weekly' as const, summary:bulletin.summary,
+    date:bulletin.date, updated:undefined, period:undefined, href:bulletinUrl(bulletin.id), status:bulletin.status, subject:'Cross-asset bulletin'})),
+  ...(await evaluations()).map(record => ({title:`Forecast review · ${record.source.data.title}`,
+    category:'forecast' as const, summary:record.thesis, date:record.forecastDate, updated:record.assessment !== 'Pending' ? record.reviewDate : undefined, period:undefined,
+    href:href('/research/forecasts/')+'#'+record.id, status:record.status, subject:record.assessment})),
+].sort((a,b) => (b.date ?? '').localeCompare(a.date ?? '') || a.title.localeCompare(b.title,'en-GB'));
+---
+<Layout title="Research archive" description="Browse Gregor Mulder’s weekly market outlooks, structural investment themes, forecast reviews and selected projects.">
+  <main class="container research-wrap" id="main-content">
+    <header class="research-hero">
+      <p class="eyebrow">Markets &amp; research</p><h1>Research archive</h1>
+      <p class="intro">Read the original market outlooks, follow a structural thesis and revisit the evidence behind an earlier view.</p>
+      <nav class="research-hub" aria-label="Research collections"><a href={href('/research/theses/')}>Structural thesis tracker</a><a href={href('/research/forecasts/')}>Forecast record</a></nav>
+    </header>
+    {records.length ? <>
+      <form class="archive-controls" role="search" id="archive-filters" hidden>
+        <div><label for="archive-search">Search the archive</label>
+          <input id="archive-search" type="search" name="q" placeholder="Title, theme or keyword" autocomplete="off" />
+        </div>
+        <div><label for="archive-category">Research category</label><select id="archive-category" name="category">
+          <option value="">All categories</option>
+          {categories.map(category => <option value={category}>{categoryNames[category]}</option>)}
+        </select></div>
+        <button class="clear" id="archive-clear" type="button" hidden>Clear filters</button>
+      </form>
+      <p class="archive-count" id="archive-count" aria-live="polite">{records.length} entries</p>
+      <div aria-label="Archive entries">{records.map(record =>
+        <article class="entry-row" data-archive-category={record.category} data-archive-subject={record.subject}>
+          <p class="entry-kind">{record.subject === 'Cross-asset bulletin' ? 'Weekly market bulletin' : singularNames[record.category]}
+            {record.date ? <time datetime={record.date}>{displayDate(record.date)}</time> : record.period && <span class="period">{record.period}</span>}
+            {record.updated && <span class="period">Updated <time datetime={record.updated}>{displayDate(record.updated)}</time></span>}
+          </p>
+          <div><h2><a href={record.href}>{record.title}</a></h2><p>{record.summary}</p></div>
+        </article>
+      )}</div>
+      <p class="prose-empty" id="archive-empty" hidden>No entries match these filters. Try another category or a broader search.</p>
+    </> : <p class="prose-empty">New editions enter the archive after editorial review. The <a class="reference-link" href={href('/methodology/')}>research methodology</a> explains how evidence, catalysts and risks are assessed.</p>}
+  </main>
+</Layout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#archive-filters');
+  if (form) {
+    const search = form.querySelector<HTMLInputElement>('#archive-search')!;
+    const select = form.querySelector<HTMLSelectElement>('#archive-category')!;
+    const clear = form.querySelector<HTMLButtonElement>('#archive-clear')!;
+    const count = document.querySelector<HTMLElement>('#archive-count')!;
+    const empty = document.querySelector<HTMLElement>('#archive-empty')!;
+    const items = [...document.querySelectorAll<HTMLElement>('[data-archive-category]')].map(element => ({
+      element, haystack: (element.textContent + ' ' + element.dataset.archiveSubject).toLocaleLowerCase('en-GB'),
+    }));
+    function filter(updateAddress = true) {
+      const query = search.value.trim().toLocaleLowerCase('en-GB');
+      const keywords = query.split(/\s+/).filter(Boolean);
+      let matches = 0;
+      for (const {element, haystack} of items) {
+        const visible = (!select.value || select.value === element.dataset.archiveCategory) && keywords.every(word => haystack.includes(word));
+        element.hidden = !visible;
+        if (visible) matches += 1;
+      }
+      count.textContent = `${matches} ${matches === 1 ? 'entry' : 'entries'}`;
+      empty.hidden = matches > 0;
+      clear.hidden = !query && !select.value;
+      if (updateAddress && window.location.protocol !== 'file:') {
+        const address = new URL(window.location.href);
+        for (const [key,value] of [['category',select.value],['q',search.value.trim()]]) {
+          if (value) address.searchParams.set(key,value);
+          else address.searchParams.delete(key);
+        }
+        window.history.replaceState(null,'',address);
+      }
+    }
+    function loadFromAddress() {
+      const params = new URL(window.location.href).searchParams;
+      select.value = params.get('category') ?? '';
+      if (!select.value) select.value = '';
+      search.value = params.get('q') ?? '';
+      filter(false);
+    }
+    form.hidden = false;
+    loadFromAddress();
+    select.addEventListener('change', () => filter());
+    search.addEventListener('input', () => filter());
+    form.addEventListener('submit', event => {event.preventDefault(); filter();});
+    clear.addEventListener('click', () => {form.reset(); filter(); search.focus();});
+    window.addEventListener('popstate',loadFromAddress);
+  }
+</script>
+<style>
+  .archive-controls { display:flex; flex-wrap:wrap; align-items:end; gap:1rem; margin-top:2rem; }
+  .archive-controls label { display:block; color:var(--ink); font-size:.88rem; font-weight:650; margin-bottom:.45rem; }
+  .archive-controls input,.archive-controls select { width:100%; min-height:2.8rem; padding:.55rem .85rem; font:inherit; border:1px solid var(--muted); background:var(--paper); color:var(--ink); border-radius:0; }
+  .archive-controls div:first-child { flex:1 1 15rem; max-width:30rem; }
+  .archive-controls div:nth-child(2) { flex:0 1 15rem; }
+  .clear { color:var(--ink); background:none; border:0; font:inherit; text-decoration:underline; padding:.65rem .4rem; cursor:pointer; }
+  .archive-count { margin:1.2rem 0 .7rem; color:var(--muted); font-size:.88rem; }
+  .period { display:block; margin-top:.35rem; font-size:.82rem; }
+  @media(max-width:36rem) { .archive-controls div:nth-child(2) {flex:1 1 15rem;} .period {display:inline;margin-left:.75rem;} }
+</style>

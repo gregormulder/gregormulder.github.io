@@ -1,0 +1,37 @@
+---
+import { href } from '../lib/urls';
+import { profile } from '../lib/profile';
+import Icon from './Icon.astro';
+const links = [['Overview','/'],['Market Research','/research/'],['Projects','/projects/'],['About','/about/']];
+const current = Astro.url.pathname;
+const active=(path:string)=>path==='/'? current===href('/') : current.startsWith(href(path));
+---
+<header class="masthead"><div class="container masthead-inner">
+  <a class="wordmark" href={href('/')}><span><strong>Gregor Mulder</strong><small>Markets, Research &amp; Selected Work</small></span></a>
+  <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav" hidden><Icon name="menu"/></button>
+  <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+    {links.map(([label,path])=><a href={href(path)} aria-current={active(path)?'page':undefined}>{label}</a>)}
+    {profile.cvUrl && <a href={profile.cvUrl}>CV</a>}
+    {profile.linkedInUrl
+      ? <a class="contact-nav" href={profile.linkedInUrl} rel="me">LinkedIn <Icon name="external" size={15}/></a>
+      : <a class="contact-nav" href={href('/contact/')} aria-current={active('/contact/')?'page':undefined}><Icon name="mail" size={15}/> Contact</a>}
+  </nav>
+</div></header>
+<script>
+  const header = document.querySelector<HTMLElement>('.masthead');
+  const toggle = header?.querySelector<HTMLButtonElement>('.menu-toggle');
+  if (toggle && header) {
+    toggle.hidden = false;
+    header.classList.add('menu-ready');
+    function setOpen(open:boolean) {
+      header!.classList.toggle('menu-open',open);
+      toggle!.setAttribute('aria-expanded',String(open));
+      toggle!.setAttribute('aria-label',open?'Close navigation':'Open navigation');
+    }
+    toggle.addEventListener('click',()=>setOpen(toggle.getAttribute('aria-expanded')!=='true'));
+    document.addEventListener('keydown',event=>{
+      if(event.key==='Escape' && toggle.getAttribute('aria-expanded')==='true'){setOpen(false); toggle.focus();}
+    });
+    matchMedia('(min-width: 52rem)').addEventListener('change',()=>setOpen(false));
+  }
+</script>

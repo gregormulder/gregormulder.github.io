@@ -1,0 +1,61 @@
+name: Update public Treasury observation
+
+on:
+  push:
+    paths:
+      - '.github/workflows/market-data.yml'
+      - 'scripts/refresh-treasury.py'
+  workflow_dispatch:
+  schedule:
+    - cron: '35 23 * * 1-5'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: treasury-data-branch
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download the published Federal Reserve observations
+        run: python3 scripts/refresh-treasury.py "$RUNNER_TEMP/treasury.json"
+      - name: Update only the dedicated data branch
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const repo = context.repo;
+            const ref = 'heads/market-monitor-data';
+            const filename = 'treasury.json';
+            const content = fs.readFileSync(path.join(process.env.RUNNER_TEMP, filename), 'utf8');
+            let parent;
+            try {
+              const current = await github.rest.git.getRef({...repo, ref});
+              parent = current.data.object.sha;
+            } catch (error) {
+              if (error.status !== 404) throw error;
+            }
+            if (parent) {
+              const commit = await github.rest.git.getCommit({...repo, commit_sha: parent});
+              const tree = await github.rest.git.getTree({...repo, tree_sha: commit.data.tree.sha});
+              if (tree.data.tree.length !== 1 || tree.data.tree[0].path !== filename || tree.data.tree[0].type !== 'blob') {
+                throw new Error('The data branch contains other files. Leaving it untouched.');
+              }
+              const blob = await github.rest.git.getBlob({...repo, file_sha: tree.data.tree[0].sha});
+              const previous = Buffer.from(blob.data.content, 'base64').toString('utf8');
+              if (JSON.parse(previous).date > JSON.parse(content).date) throw new Error('Preventing an older observation from replacing the current one.');
+              if (content === previous) return;
+            }
+            const tree = await github.rest.git.createTree({...repo, tree: [{path:filename, mode:'100644', type:'blob', content}]});
+            const next = await github.rest.git.createCommit({...repo, message:`Update DGS10 through ${JSON.parse(content).date}`, tree:tree.data.sha, parents:parent ? [parent] : []});
+            if (parent) await github.rest.git.updateRef({...repo, ref, sha:next.data.sha, force:false});
+            else await github.rest.git.createRef({...repo, ref:'refs/'+ref, sha:next.data.sha});

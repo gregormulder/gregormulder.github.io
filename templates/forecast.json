@@ -1,0 +1,16 @@
+{
+  "entryId": "[Originating outlook filename without extension]",
+  "forecastDate": "YYYY-MM-DD",
+  "horizon": "[A defined horizon]",
+  "thesis": "[Original forecast, preserved verbatim]",
+  "confirmation": "[Observable evidence supporting the forecast]",
+  "invalidation": "[Observable contrary evidence]",
+  "indicator": "[Benchmark, unit, frequency and observation convention]",
+  "reviewDate": "YYYY-MM-DD",
+  "outcome": null,
+  "assessment": "Pending",
+  "lessons": null,
+  "sources": [],
+  "reviews": [],
+  "status": "draft"
+}

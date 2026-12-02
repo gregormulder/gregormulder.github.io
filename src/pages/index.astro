@@ -1,0 +1,37 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Outlook from '../components/Outlook.astro';
+import ProjectCredit from '../components/ProjectCredit.astro';
+import ProjectArt from '../components/ProjectArt.astro';
+import Icon from '../components/Icon.astro';
+import PhotoFigure from '../components/PhotoFigure.astro';
+import {entries,entryUrl} from '../lib/content';
+import {href} from '../lib/urls';
+import {profile} from '../lib/profile';
+import '../styles/home.css';
+const all=await entries();
+const projects=all.filter(e=>e.data.category==='project'&&e.data.featured).sort((a,b)=>a.data.featured!-b.data.featured!).slice(0,3);
+const process=[
+  {icon:'globe' as const,title:'Read the macro regime',text:'Follow policy, inflation and liquidity into the cost of capital.'},
+  {icon:'layers' as const,title:'Trace the value chain',text:'Identify which businesses can turn a structural change into cash flow.'},
+  {icon:'compass' as const,title:'Test the thesis',text:'Specify the catalyst, downside and evidence that would change the decision.'}
+];
+---
+<Layout title="Markets, Research & Selected Work" description="Gregor Mulder’s market outlooks, structural investment research and selected projects in finance, valuation and industrial research.">
+<main id="main-content">
+  <h1 class="sr-only">Markets, Research &amp; Selected Work by Gregor Mulder</h1>
+  <Outlook all={all}/>
+  {projects.length>0&&<section class="container selected-work" aria-labelledby="projects-heading"><div class="section-top"><div><p class="eyebrow ruled">Case studies</p><h2 id="projects-heading">Selected projects</h2></div><a class="section-link" href={href('/projects/')}>View all projects <Icon name="arrow" size={15}/></a></div>
+    <div class="project-cards">{projects.map(entry=><article class="project-card"><a href={entryUrl(entry)}><div class="project-art"><ProjectArt slug={entry.id}/></div><div class="project-info"><p class="project-subject">{entry.data.subject}</p><h3>{entry.data.title}</h3><p>{entry.data.summary}</p></div></a><ProjectCredit slug={entry.id}/></article>)}</div>
+  </section>}
+  <section class="process-block" aria-labelledby="process-heading"><div class="container"><div class="section-top"><div><p class="eyebrow ruled">Methodology</p><h2 id="process-heading">Research methodology</h2></div><a class="section-link" href={href('/methodology/')}>Explore the process <Icon name="arrow" size={16}/></a></div>
+    <div class="process-steps">{process.map(p=><div><Icon name={p.icon} size={24}/><h3>{p.title}</h3><p>{p.text}</p></div>)}</div>
+  </div></section>
+  <section class="container bio-block" aria-labelledby="background"><div><p class="eyebrow ruled">Background</p><h2 id="background">About Gregor</h2></div><div class:list={['bio-introduction', {'with-portrait':profile.portrait}]}>
+    {profile.portrait && <PhotoFigure photo={profile.portrait} variant="portrait"/>}
+    <div><p>{profile.aboutSummary}</p><a class="section-link" href={href('/about/')}>Read my story <Icon name="arrow" size={15}/></a></div>
+  </div></section>
+  <section class="archive-contact"><div class="container archive-split"><div><p class="eyebrow ruled">Research archive</p><h2>Follow an idea over time</h2><p>Revisit original outlooks, thesis revisions and forecast reviews.</p><a class="section-link" href={href('/research/')}>Browse the archive</a></div><div><p class="eyebrow ruled">Contact</p><h2>Get in touch</h2><p>If a note or a project caught your attention, I’d be happy to hear from you.</p>{profile.linkedInUrl
+    ? <a class="section-link" rel="me" href={profile.linkedInUrl}>Connect on LinkedIn <Icon name="external" size={15}/></a>
+    : <a class="section-link" href={href('/contact/')}>Contact Gregor</a>}</div></div></section>
+</main></Layout>
