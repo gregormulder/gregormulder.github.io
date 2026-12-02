@@ -1,0 +1,30 @@
+name: Check published website
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['pages-build-deployment']
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the public homepage and founding articles
+        run: |
+          for route in / /research/equity-rebound-review/ /research/macro-outlook-december/ /research/uranium-supply-demand/ /projects/bloomberg-trading-challenge/ /projects/sustainai-hkust/; do
+            curl --retry 3 --fail --silent --show-error "https://gregormulder.github.io$route" -o "$RUNNER_TEMP/page.html"
+            grep -q 'Gregor Mulder' "$RUNNER_TEMP/page.html"
+            echo "Verified $route"
+          done
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check the provider quote rows and Treasury observation
+        run: |
+          npm install --prefix "$RUNNER_TEMP/quote-check" --ignore-scripts --no-audit playwright-core@1.58.2
+          cp .github/scripts/check-hosted-monitor.mjs "$RUNNER_TEMP/quote-check/"
+          node "$RUNNER_TEMP/quote-check/check-hosted-monitor.mjs" https://gregormulder.github.io/

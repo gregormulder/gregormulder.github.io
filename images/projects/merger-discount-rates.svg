@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="328" viewBox="0 0 800 328">
+  <title>Discount rates in the academic merger model</title>
+  <desc>Gregor tested the present value of merger benefits using discount rates of 10%, 11% and 12%.</desc>
+  <rect width="800" height="328" fill="#172b38"/>
+  <g stroke="#52636a"><path d="M42 82h716M42 254h716M280 112v110M520 112v110"/></g>
+  <g fill="#ddcba4" font-family="Arial, sans-serif" font-size="18" letter-spacing="2">
+    <text x="43" y="63">DISCOUNT-RATE SENSITIVITY</text>
+  </g>
+  <g fill="#f6f2e7" font-family="Georgia, serif" font-size="72" text-anchor="middle">
+    <text x="156" y="191">10%</text><text x="400" y="191">11%</text><text x="643" y="191">12%</text>
+  </g>
+  <text x="43" y="293" font-family="Arial, sans-serif" font-size="19" fill="#d3d9d8">UBS and Credit Suisse · Academic valuation model</text>
+</svg>
