@@ -18,26 +18,22 @@ try {
       assert(Date.now() - date <= 10 * 86400000, 'Index close is stale');
     }
   } else {
-    // Inspect only frames inside the watchlist. The page's fallback quotes cannot satisfy this test.
-    const frameElement = await monitor.locator('[data-widget-slot] iframe').elementHandle();
-    const watchlist = await frameElement.contentFrame();
-    const names = [/\bGSPC\b|S\s*&\s*P\s*500/i, /\bIXIC\b|NASDAQ Composite/i, /\bHSI\b|Hang Seng/i];
-    const seen = new Set();
-    for (let attempt = 0; attempt < 20 && seen.size < names.length; attempt++) {
-      const frames = [watchlist];
-      for (const frame of frames) {
-        frames.push(...frame.childFrames());
-        const rows = await frame.locator('tr, [role="row"], li').allTextContents().catch(() => []);
-        for (const row of rows) {
-          if (!/\d[\d,]*\.\d+/.test(row) || !/[+−-]?\d+(?:\.\d+)?\s*%/.test(row)) continue;
-          for (const name of names) if (name.test(row)) seen.add(name);
-        }
-      }
-      if (seen.size < names.length) await page.waitForTimeout(1000);
-    }
-    assert.equal(seen.size, 3, 'The watchlist did not show a numeric level and percentage move for each of the three requested indices. Inspect the hosted monitor.');
+    assert.match(await monitor.innerText(), /Weekly index update/);
   }
-  console.log('Hosted equity quote rows and the daily Treasury release passed.');
+  assert.equal(await monitor.locator('iframe').count(), 0, 'External widget replaced the native layout');
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({width, height: 900});
+    assert.equal(await monitor.locator('.quotes > .instrument:visible').count(), 4);
+    assert.deepEqual(await monitor.locator('.quotes h3').allTextContents(),
+      ['S&P 500', 'Nasdaq Composite', 'Hang Seng Index', 'US 10-year Treasury yield']);
+    assert(await monitor.evaluate(node => node.scrollWidth <= node.clientWidth + 1));
+    for (const tile of await monitor.locator('[data-equity]').all()) {
+      assert.match(await tile.locator('strong').innerText(), /^[\d,]+\.\d{2}$/);
+      assert.match(await tile.locator('.move').innerText(), /^[+−-]?\d+\.\d{2}%$/);
+      assert.match(await tile.locator('time').getAttribute('datetime'), /^\d{4}-\d{2}-\d{2}$/);
+    }
+  }
+  console.log('Verified the native four-tile monitor on mobile and desktop and the current daily Treasury feed.');
 } finally {
   await browser.close();
 }
