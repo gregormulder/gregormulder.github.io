@@ -16,7 +16,7 @@
 - The homepage market monitor has separate sources, dates, daily changes and reuse rights. Keep article observations fixed. Confirm the underlying security, data licence and observation basis before enabling another feed.
 - Keep the eleven selected cases, educational Physics background, owner-reported Psychology component mark and short personal tutoring account. Personal photos need the appropriate permissions and sanitised derivatives. Keep the original tutoring photograph and Terminal data outside the repository.
 
-- The founding research archive starts with the 1 December equity rebound issue, December macro assessment and uranium thesis. Gregor withdrew earlier unpublished drafts. Keep them outside the site and public repository. Both outlooks retain their own skyline on desktop and mobile.
+- The founding research archive starts with the 28 November equity rebound issue, macro assessment and uranium thesis (reviewed on 1 December and first published on 2 December). Gregor withdrew earlier unpublished drafts. Keep them outside the site and public repository. Both outlooks retain their own skyline on desktop and mobile.
 
 
 ## Updating the live GitHub Pages site

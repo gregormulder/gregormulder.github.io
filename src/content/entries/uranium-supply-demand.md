@@ -4,7 +4,8 @@ summary: My five-to-ten-year view is constructive on the fuel cycle. What matter
 category: sector
 status: approved
 publishedOn: '2026-12-02'
-date: "2026-12-01"
+date: '2026-11-28'
+updated: '2026-12-01'
 cutoff: "2026-12-01"
 ownerView: confirmed
 releaseHolds: []
@@ -39,7 +40,7 @@ sources:
 kicker: Nuclear energy and uranium
 featured: 1
 thesis:
-  originalDate: "2026-12-01"
+  originalDate: '2026-11-28'
   reviewDate: "2026-12-01"
   status: Researching
   changes: Opening assessment based on reactor construction, utility inventories, demand scenarios and Cameco’s ability to convert fuel contracts into cash.

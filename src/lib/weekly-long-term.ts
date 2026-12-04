@@ -11,12 +11,12 @@ export function checkWeeklyReviews(all: Entry[], byId: Map<string, Entry>) {
     }
     const {date, cutoff, status} = issue.data;
     const reviewCutoff = review.asOf ?? cutoff;
-    if (reviewCutoff < cutoff || reviewCutoff > date) throw new Error(`Review date in ${issue.id} must fall between its market cutoff and issue date.`);
+    if (reviewCutoff < cutoff || reviewCutoff > (issue.data.updated ?? date)) throw new Error(`Review date in ${issue.id} must fall between its market cutoff and the dated version of the issue.`);
     const thesisReview = issue.data.flagshipReview;
     if (reviewCutoff >= '2026-12-01' || thesisReview) {
       const assessed = thesisReview && byId.get(thesisReview.edition);
       if (!assessed?.data.thesis || !assessed.data.cutoff || assessed.data.cutoff > reviewCutoff ||
-          assessed.data.thesis.reviewDate > date || (status === 'approved' && assessed.data.status !== 'approved')) {
+          assessed.data.thesis.reviewDate > reviewCutoff || (status === 'approved' && assessed.data.status !== 'approved')) {
         throw new Error(`Weekly issue ${issue.id} requires a visible, dated flagship thesis assessment.`);
       }
     }

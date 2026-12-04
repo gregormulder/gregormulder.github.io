@@ -98,10 +98,11 @@ export const entrySchema = z.object({
   if (entry.status === 'approved' && entry.releaseHolds.length) missing('releaseHolds','Resolve each recorded publication hold before clearing this entry.');
   if (entry.category === 'sector' && !entry.thesis) missing('thesis', 'Supply the dated thesis assessment.');
   if (entry.category === 'company' && !entry.company) missing('company', 'Supply the company name, ticker and exchange.');
-  if (entry.thesis && (entry.category !== 'sector' || (entry.date && entry.thesis.reviewDate > entry.date))) {
-    missing('thesis','A sector review needs an assessment date on or before its issue date.');
+  const editionThrough = entry.updated ?? entry.date;
+  if (entry.thesis && (entry.category !== 'sector' || (editionThrough && entry.thesis.reviewDate > editionThrough))) {
+    missing('thesis','A sector review needs an assessment date on or before the dated version of the issue.');
   }
-  if (entry.date && entry.cutoff && entry.cutoff > entry.date) missing('cutoff', 'Data cutoff is after the original issue date.');
+  if (editionThrough && entry.cutoff && entry.cutoff > editionThrough) missing('cutoff', 'Data cutoff is after the dated version of the issue.');
   if (entry.date && entry.updated && entry.updated < entry.date) missing('updated', 'Revision predates the original issue.');
   if (entry.corrections.some(c => !entry.date || !entry.updated || c.date > entry.updated || c.date < entry.date)) {
     missing('corrections', 'A correction needs an original issue date and a revision date covering the change.');

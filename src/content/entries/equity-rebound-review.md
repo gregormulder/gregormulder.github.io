@@ -4,7 +4,8 @@ summary: Nvidia’s leadership decision helped US equities recover much of the p
 category: weekly
 status: approved
 publishedOn: '2026-12-02'
-date: "2026-12-01"
+date: '2026-11-28'
+updated: '2026-12-01'
 cutoff: "2026-11-27"
 ownerView: confirmed
 releaseHolds: []

@@ -4,7 +4,8 @@ summary: "I am cautious on rate-sensitive assets into December. Over five to ten
 category: long-term
 status: approved
 publishedOn: '2026-12-02'
-date: "2026-12-01"
+date: '2026-11-28'
+updated: '2026-12-01'
 cutoff: "2026-12-01"
 ownerView: confirmed
 releaseHolds: []

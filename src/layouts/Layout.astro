@@ -15,7 +15,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const home=Astro.url.pathname===href('/');
 const fullTitle=home?'Gregor Mulder | Markets, Research & Selected Work':title+' | Gregor Mulder';
 const person={'@type':'Person',name:'Gregor Mulder',url:new URL(href('/'),Astro.site).href};
-const entity=article?{'@type':'Article',headline:title,description,author:person,url:canonical,...(!draft&&article.date?{datePublished:article.date,dateModified:article.updated||article.date}:{})}:home?person:{'@type':'WebPage',name:title,description,url:canonical};
+const entity=article?{'@type':'Article',headline:title,description,author:person,url:canonical,...(!draft&&article.date?{datePublished:article.date,dateModified:article.updated && article.updated > article.date ? article.updated : article.date}:{})}:home?person:{'@type':'WebPage',name:title,description,url:canonical};
 const image=new URL(href('/images/editorial-share.jpg'),Astro.site).href;
 ---
 <!doctype html><html lang="en-GB"><head>
