@@ -146,6 +146,44 @@ export const story: StorySection[] = [
 export const photographs: Photo[] = [
   {
     "evidence": "owner-confirmed",
+    "approvedOn": "2026-12-04",
+    "placement": "portrait",
+    "scope": "about",
+    "caption": "Gregor Mulder",
+    "location": null,
+    "date": null,
+    "activity": "Personal profile",
+    "alt": "Gregor Mulder in a dark suit and patterned tie.",
+    "variants": [
+      {
+        "file": "gregor-mulder-64.webp",
+        "width": 64,
+        "height": 80
+      },
+      {
+        "file": "gregor-mulder-128.webp",
+        "width": 128,
+        "height": 160
+      },
+      {
+        "file": "gregor-mulder-192.webp",
+        "width": 192,
+        "height": 240
+      },
+      {
+        "file": "gregor-mulder-384.webp",
+        "width": 384,
+        "height": 480
+      },
+      {
+        "file": "gregor-mulder-696.webp",
+        "width": 696,
+        "height": 870
+      }
+    ]
+  },
+  {
+    "evidence": "owner-confirmed",
     "approvedOn": "2026-12-02",
     "credit": "Gregor Mulder’s collection",
     "placement": "bloomberg",

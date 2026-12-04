@@ -4,7 +4,6 @@ import Outlook from '../components/Outlook.astro';
 import ProjectCredit from '../components/ProjectCredit.astro';
 import ProjectArt from '../components/ProjectArt.astro';
 import Icon from '../components/Icon.astro';
-import PhotoFigure from '../components/PhotoFigure.astro';
 import {entries,entryUrl} from '../lib/content';
 import {href} from '../lib/urls';
 import {profile} from '../lib/profile';
@@ -27,8 +26,7 @@ const process=[
   <section class="process-block" aria-labelledby="process-heading"><div class="container"><div class="section-top"><div><p class="eyebrow ruled">Methodology</p><h2 id="process-heading">Research methodology</h2></div><a class="section-link" href={href('/methodology/')}>Explore the process <Icon name="arrow" size={16}/></a></div>
     <div class="process-steps">{process.map(p=><div><Icon name={p.icon} size={24}/><h3>{p.title}</h3><p>{p.text}</p></div>)}</div>
   </div></section>
-  <section class="container bio-block" aria-labelledby="background"><div><p class="eyebrow ruled">Background</p><h2 id="background">About Gregor</h2></div><div class:list={['bio-introduction', {'with-portrait':profile.portrait}]}>
-    {profile.portrait && <PhotoFigure photo={profile.portrait} variant="portrait"/>}
+  <section class="container bio-block" aria-labelledby="background"><div><p class="eyebrow ruled">Background</p><h2 id="background">About Gregor</h2></div><div class="bio-introduction">
     <div><p>{profile.aboutSummary}</p><a class="section-link" href={href('/about/')}>Read my story <Icon name="arrow" size={15}/></a></div>
   </div></section>
   <section class="archive-contact"><div class="container archive-split"><div><p class="eyebrow ruled">Research archive</p><h2>Follow an idea over time</h2><p>Revisit original outlooks, thesis revisions and forecast reviews.</p><a class="section-link" href={href('/research/')}>Browse the archive</a></div><div><p class="eyebrow ruled">Contact</p><h2>Get in touch</h2><p>If a note or a project caught your attention, I’d be happy to hear from you.</p>{profile.linkedInUrl

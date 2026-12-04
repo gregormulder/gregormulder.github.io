@@ -1,9 +1,10 @@
 # Photographs and project covers
 
-The four personal photographs used here come from Gregor Mulder’s supplied collection. The public files are cropped or resized WebP derivatives. The originals remain outside the repository. Photographer names and exact capture dates were not supplied. Captions use the documented event year where known.
+The five personal photographs used here come from Gregor Mulder’s supplied collection. The public files are cropped or resized WebP derivatives. The originals remain outside the repository. Photographer names and exact capture dates were not supplied. Captions use the documented event year where known.
 
 | Use | Photograph and treatment |
 | --- | --- |
+| Masthead and About introduction | Gregor supplied and approved his profile photograph on 4 December 2026. The responsive WebP copies use a head-and-shoulders crop and omit the original metadata. |
 | Bloomberg project and project listings | The workstation photograph shows the physical desk. The unretouched workstation is reproduced as a wide desk view at up to 720 pixels. Individual data rows are indistinct at the supplied display resolution. The separate close-up of the screen is excluded. The article explains the screening decision process in original text. |
 | BYD project and project listings | A handshake beside vehicles on display during the 2025 Zhuhai research visit. The photograph documents the visit and display. The case study identifies the scope of the interviews and observations separately. |
 | SustainAI project | Gregor presenting a student dashboard concept at HKUST in 2025. The crop preserves the presenter and the prototype. The crop uses the original projection. |

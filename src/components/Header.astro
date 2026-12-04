@@ -3,11 +3,17 @@ import { href } from '../lib/urls';
 import { profile } from '../lib/profile';
 import Icon from './Icon.astro';
 const links = [['Overview','/'],['Market Research','/research/'],['Projects','/projects/'],['About','/about/']];
+const portrait = profile.portrait;
 const current = Astro.url.pathname;
 const active=(path:string)=>path==='/'? current===href('/') : current.startsWith(href(path));
 ---
 <header class="masthead"><div class="container masthead-inner">
-  <a class="wordmark" href={href('/')}><span><strong>Gregor Mulder</strong><small>Markets, Research &amp; Selected Work</small></span></a>
+  <div class="masthead-identity">
+    {portrait && <a class="masthead-portrait" href={href('/about/')} aria-label="About Gregor Mulder">
+      <img src={portrait.src} srcset={portrait.srcset} sizes="(max-width: 32rem) 44px, (max-width: 52rem) 52px, 64px" width="64" height="64" alt="" decoding="async" />
+    </a>}
+    <a class="wordmark" href={href('/')}><span><strong>Gregor Mulder</strong><small>Markets, Research &amp; Selected Work</small></span></a>
+  </div>
   <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-nav" hidden><Icon name="menu"/></button>
   <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
     {links.map(([label,path])=><a href={href(path)} aria-current={active(path)?'page':undefined}>{label}</a>)}
@@ -35,3 +41,15 @@ const active=(path:string)=>path==='/'? current===href('/') : current.startsWith
     matchMedia('(min-width: 52rem)').addEventListener('change',()=>setOpen(false));
   }
 </script>
+
+<style>
+  .masthead-identity { display: flex; align-items: center; gap: clamp(.5rem, 1vw, .85rem); }
+  .masthead-portrait { display: block; flex: none; border-radius: 50%; }
+  .masthead-portrait img { display: block; width: 64px; height: 64px; object-fit: cover; object-position: center 36%; border: 1px solid var(--gold); border-radius: 50%; }
+  @media (max-width: 52rem) { .masthead-portrait img { width: 52px; height: 52px; } }
+  @media (max-width: 32rem) { .masthead-portrait img { width: 44px; height: 44px; } }
+  @media (max-width: 22rem) {
+    .masthead-inner { width: calc(100% - 1.25rem); column-gap: .375rem; }
+    .masthead-identity { gap: .375rem; }
+  }
+</style>
