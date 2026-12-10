@@ -58,3 +58,19 @@
   .record-card dd { margin-bottom:.6rem; }
 }
 [hidden] { display:none !important; }
+
+/* Fixed exhibits within the macro outlook. */
+.article-prose .macro-figure {
+  margin: 2rem 0; padding: clamp(.8rem, 2.4vw, 1.55rem);
+  border: 1px solid var(--line); border-radius: .5rem; background: #f7f5ed;
+  break-inside: avoid;
+}
+.macro-figure figcaption strong { display: block; font: 500 clamp(1.3rem, 2.4vw, 1.75rem)/1.2 var(--serif); }
+.macro-figure small, .macro-figure .chart-legend { font-size: .8rem; }
+.macro-figure figcaption small { color: var(--muted); }
+.macro-figure .chart-legend { margin: .6rem 0; font-weight: 600; }
+.macro-figure svg { width: 100%; height: auto; display: block; font: 16px var(--sans); fill: var(--ink); }
+.macro-figure p { font-size: .92rem; line-height: 1.5; }
+.macro-figure details { margin-top: .6rem; font-size: .85rem; }
+.macro-figure details div { overflow: auto; max-height: 18rem; }
+.macro-figure summary { cursor: pointer; }

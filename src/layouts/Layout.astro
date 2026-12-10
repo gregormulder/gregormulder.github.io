@@ -26,6 +26,9 @@ const image=new URL(href('/images/editorial-share.jpg'),Astro.site).href;
   <link rel="alternate" type="application/rss+xml" title="Gregor Mulder — Research" href={href('/rss.xml')}/>
   <meta property="og:site_name" content="Gregor Mulder"/><meta property="og:type" content={article?'article':'website'}/><meta property="og:locale" content="en_GB"/>
   <meta property="og:title" content={fullTitle}/><meta property="og:description" content={description}/><meta property="og:url" content={canonical}/>
+  {article && <meta name="author" content="Gregor Mulder"/>}
+  {article && <meta property="article:author" content={new URL(href('/about/'),Astro.site).href}/>}
+  {article?.date && <meta property="article:published_time" content={article.date}/>}
   <meta property="og:image" content={image}/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/>
   <meta property="og:image:alt" content="Gregor Mulder, Markets, Research & Selected Work. Editorial illustration of the City of London."/>
   <meta name="twitter:card" content="summary_large_image"/>
