@@ -1,7 +1,6 @@
 ---
 import Icon from './Icon.astro';
 import MarketMonitor from './MarketMonitor.astro';
-import {flagshipEditions} from '../lib/research-focus';
 import {displayDate,entryUrl,isReview,type Entry} from '../lib/content';
 import {href} from '../lib/urls';
 import {profile} from '../lib/profile';
@@ -10,11 +9,9 @@ interface Props{all:Entry[]}
 const {all}=Astro.props;
 const series=['weekly','long-term'] as const;
 const titles={'weekly':'Weekly Outlook','long-term':'Long-Term Outlook'} as const;
-const labels={'weekly':'Weekly research note','long-term':'Flagship thesis · Uranium'} as const;
-const macro = all.find(entry => entry.data.category === 'long-term');
-const flagship = flagshipEditions(all)[0];
+const labels={'weekly':'Weekly research note','long-term':'Long-term research note'} as const;
 const items = series.map(category => {
-  const latest = category === 'long-term' ? flagship ?? macro : all.find(e => e.data.category === category);
+  const latest = all.find(e => e.data.category === category);
   const candidate = category === 'weekly' ? weeklyBulletins[0] : undefined;
   // A full outlook takes precedence for the same issue. Later bulletins remain discoverable between editions.
   const bulletin = candidate && (!latest || candidate.date > (latest.data.date ?? '')) ? candidate : undefined;
@@ -43,22 +40,18 @@ const fallbacks={
           <div class="city-art" aria-hidden="true"><img src={href(category === 'weekly' ? '/images/city-of-london.webp' : '/images/hong-kong-harbour.webp')} alt="" width="1250" height="833" fetchpriority={idx===0?'high':'auto'}/></div>
           <div class="hero-copy">
             <p class="hero-kicker"><span class="brass-rule"></span>{bulletin?'Weekly market bulletin':labels[category]} {flag&&<small>{flag}</small>}</p>
-            <h2>{category==='long-term' && entry?.id==='uranium-supply-demand' ? 'The structural uranium opportunity' : issue?.title??fallbacks[category].title}</h2>
+            <h2>{issue?.title??fallbacks[category].title}</h2>
             <p class="hero-deck">{issue?.summary??fallbacks[category].summary}</p>
             {issue&&<div class="hero-meta">
               {issue.date&&<span><Icon name="calendar" size={15}/><span>Issue <time datetime={issue.date}>{displayDate(issue.date)}</time></span></span>}
               {issue.horizon&&<span><Icon name="clock" size={15}/>{issue.horizon}</span>}
             </div>}
             {issue?.cutoff&&<div class="hero-evidence">Data through <time datetime={issue.cutoff}>{displayDate(issue.cutoff)}</time>{entry?.data.updated&&<> · Revised <time datetime={entry.data.updated}>{displayDate(entry.data.updated)}</time></>} · <a href={url+'#references'}>Source notes</a></div>}
-            <div class="hero-actions"><a class="primary-link" href={url}>{entry?(category==='long-term'?'Read the uranium thesis':'Read full outlook'):bulletin?'Read weekly bulletin':'Explore the methodology'} <Icon name="arrow" size={17}/></a><a class="secondary-link" href={href('/research/?category='+category)}><Icon name="archive" size={16}/>Series archive</a></div>
+            <div class="hero-actions"><a class="primary-link" href={url}>{entry?'Read full outlook':bulletin?'Read weekly bulletin':'Explore the methodology'} <Icon name="arrow" size={17}/></a><a class="secondary-link" href={href('/research/?category='+category)}><Icon name="archive" size={16}/>Series archive</a></div>
           </div>
         </div>
       </div>
       {category==='weekly' && <MarketMonitor />}
-      {category==='long-term' && macro && <div class="themes-strip"><div class="container macro-edition">
-        <div><span class="eyebrow">Broader macro outlook</span><h3><a href={entryUrl(macro)}>{macro.data.title}</a></h3></div>
-        <a class="section-link" href={entryUrl(macro)}>Read the macro outlook <Icon name="arrow" size={16}/></a>
-      </div></div>}
     </div>
   })}
 </section>
